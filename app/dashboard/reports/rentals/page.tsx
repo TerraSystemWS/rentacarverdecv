@@ -9,7 +9,8 @@ import DataTable from "@/app/ui/dash/DataTable";
 import { apiFetch } from "@/lib/api/client";
 import { authFetch } from "@/app/auth/api";
 import { endpoints } from "@/lib/api/endpoints";
-import { RentalReport, RentalReportRow, RentalReportVehicle, Vehicle } from "@/lib/api/types";
+import { RentalReport, RentalReportMonth, RentalReportRow, RentalReportVehicle, Vehicle } from "@/lib/api/types";
+import { currentMonth, monthDays, monthLabel, shiftMonth } from "@/lib/utils/months";
 import { CV_TIME_ZONE } from "@/lib/utils/cvTime";
 import { fmtDateTime, fmtMoney } from "@/lib/utils/format";
 
@@ -97,11 +98,22 @@ export default function RentalReportPage() {
 	}
 
 	const t = report?.totals;
+	// Relatórios mensais (1, 2, 3, 6, 12 meses) ou anuais; os meses contam inteiros.
+	const lastMonths = (n: number) => {
+		const now = currentMonth();
+		return { from: monthDays(shiftMonth(now, -(n - 1))).from, to: monthDays(now).to };
+	};
 	const presets: { label: string; range: () => { from: string; to: string } }[] = [
-		{ label: "Este mês", range: () => monthRange(0) },
-		{ label: "Mês passado", range: () => monthRange(-1) },
-		{ label: "Este ano", range: () => ({ from: `${cvToday().slice(0, 4)}-01-01`, to: `${cvToday().slice(0, 4)}-12-31` }) },
+		{ label: "Mês atual", range: () => monthRange(0) },
+		{ label: "Mês anterior", range: () => monthRange(-1) },
+		{ label: "2 meses", range: () => lastMonths(2) },
+		{ label: "3 meses", range: () => lastMonths(3) },
+		{ label: "6 meses", range: () => lastMonths(6) },
+		{ label: "12 meses", range: () => lastMonths(12) },
 	];
+	const thisYear = Number(cvToday().slice(0, 4));
+	const years = Array.from({ length: Math.max(1, thisYear - 2024 + 1) }, (_, i) => thisYear - i);
+	const selectedYear = from.endsWith("-01-01") && to === `${from.slice(0, 4)}-12-31` ? from.slice(0, 4) : "";
 	const field = "rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm";
 
 	return (
@@ -160,12 +172,33 @@ export default function RentalReportPage() {
 								<option value="EXTERNAL">Só por fora</option>
 							</select>
 						</label>
-						<div className="flex gap-2 ml-auto">
-							{presets.map((p) => (
-								<button key={p.label} onClick={() => setRange(p.range())} className="rounded-lg border border-zinc-200 px-3 py-2 text-xs font-bold text-zinc-600 hover:border-primary">
-									{p.label}
-								</button>
-							))}
+						<div className="flex flex-wrap gap-2 ml-auto">
+							{presets.map((p) => {
+								const r = p.range();
+								const active = r.from === from && r.to === to;
+								return (
+									<button
+										key={p.label}
+										onClick={() => setRange(r)}
+										className={`rounded-lg border px-3 py-2 text-xs font-bold ${active ? "border-primary bg-primary text-white" : "border-zinc-200 text-zinc-600 hover:border-primary"}`}
+									>
+										{p.label}
+									</button>
+								);
+							})}
+							<select
+								className={`rounded-lg border px-3 py-2 text-xs font-bold ${selectedYear ? "border-primary bg-primary text-white" : "border-zinc-200 text-zinc-600"}`}
+								value={selectedYear}
+								onChange={(e) => e.target.value && setRange({ from: `${e.target.value}-01-01`, to: `${e.target.value}-12-31` })}
+								aria-label="Relatório anual"
+							>
+								<option value="">Ano…</option>
+								{years.map((y) => (
+									<option key={y} value={y}>
+										Ano {y}
+									</option>
+								))}
+							</select>
 						</div>
 					</div>
 
@@ -181,6 +214,33 @@ export default function RentalReportPage() {
 								<Stat label="Ocupação média" value={`${days(t.occupancyPercent)}%`} detail={`${report.perVehicle.length} carro${report.perVehicle.length === 1 ? "" : "s"} · ${days(report.periodDays)} dias`} />
 								<Stat label="Valor no período" value={money(t.totalValue)} detail={`${money(t.systemValue)} sistema · ${money(t.externalValue)} por fora`} />
 							</div>
+
+							{report.byMonth && report.byMonth.length > 1 && (
+								<section className="space-y-3">
+									<h2 className="text-sm font-black uppercase tracking-widest text-zinc-500">Por mês</h2>
+									<DataTable
+										columns={[
+											{ key: "month", label: "Mês", render: (m: RentalReportMonth) => <span className="font-bold">{monthLabel(m.month)}</span> },
+											{ key: "rentals", label: "Alugueres", render: (m: RentalReportMonth) => `${m.systemRentals} + ${m.externalRentals} por fora` },
+											{ key: "days", label: "Dias", render: (m: RentalReportMonth) => `${days(m.systemDays)} + ${days(m.externalDays)} por fora` },
+											{
+												key: "occ",
+												label: "Ocupação",
+												render: (m: RentalReportMonth) => (
+													<div className="flex items-center gap-2 min-w-[120px]">
+														<div className="h-2 flex-1 rounded-full bg-zinc-100 overflow-hidden">
+															<div className="h-full bg-primary" style={{ width: `${Math.min(100, m.occupancyPercent)}%` }} />
+														</div>
+														<span className="text-xs font-bold w-12 text-right">{days(m.occupancyPercent)}%</span>
+													</div>
+												),
+											},
+											{ key: "value", label: "Valor", render: (m: RentalReportMonth) => (<div><div className="font-bold">{money(m.totalValue)}</div>{m.externalValue > 0 && <div className="text-xs text-zinc-500">{money(m.externalValue)} por fora</div>}</div>) },
+										]}
+										rows={report.byMonth as any}
+									/>
+								</section>
+							)}
 
 							<section className="space-y-3">
 								<h2 className="text-sm font-black uppercase tracking-widest text-zinc-500">Resumo por carro</h2>

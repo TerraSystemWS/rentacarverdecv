@@ -38,6 +38,10 @@ export const endpoints = {
 		appSettings: "/dashboard/app-settings",
 		appSetting: (key: string) => `/dashboard/app-settings/${encodeURIComponent(key)}`,
 		fleetOccupancy: (days: number) => `/dashboard/fleet-occupancy?days=${days}`,
+		// Vista por mês (yyyy-MM): cada mês começa do zero; os anteriores no seletor.
+		fleetOccupancyMonth: (month: string) => `/dashboard/fleet-occupancy?month=${month}`,
+		monthStats: (month: string) => `/dashboard/stats/month?month=${month}`,
+		months: "/dashboard/stats/months",
 	},
 	users: {
 		list: (limit = 100) => `/dashboard/users?limit=${limit}`,

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Receipt } from "lucide-react";
 import Swal from "sweetalert2";
+import MonthPicker from "@/app/ui/dash/MonthPicker";
+import { currentMonth, monthLabel } from "@/lib/utils/months";
 import TopNav from "@/app/ui/dash/topNav";
 import PageShell from "@/app/ui/dash/PageShell";
 import DataTable from "@/app/ui/dash/DataTable";
@@ -16,11 +18,13 @@ export default function InvoicesPage() {
 	const [invoices, setInvoices] = useState<Invoice[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [query, setQuery] = useState("");
+	// Faturas por mês de emissão ("" = todas, como antes). Por omissão, o mês atual.
+	const [month, setMonth] = useState<string>(currentMonth());
 
 	async function load() {
 		setLoading(true);
 		try {
-			setInvoices(await apiFetch<Invoice[]>(endpoints.invoices.list));
+			setInvoices(await apiFetch<Invoice[]>(endpoints.invoices.list + (month ? `?month=${month}` : "")));
 		} catch (e: any) {
 			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao carregar faturas.", confirmButtonColor: "#3085d6" });
 		} finally {
@@ -30,7 +34,8 @@ export default function InvoicesPage() {
 
 	useEffect(() => {
 		load();
-	}, []);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [month]);
 
 	const filtered = useMemo(() => {
 		const q = query.trim().toLowerCase();
@@ -73,12 +78,22 @@ export default function InvoicesPage() {
 			<TopNav title="Faturação" subtitle="Faturas-recibo emitidas automaticamente quando uma reserva é confirmada" />
 			<PageShell>
 				<div className="max-w-7xl mx-auto space-y-6">
-					<input
-						className="w-full max-w-md rounded-lg border border-zinc-200 px-3 py-2 text-sm"
-						placeholder="Pesquisar por número, cliente ou NIF..."
-						value={query}
-						onChange={(e) => setQuery(e.target.value)}
-					/>
+					<div className="flex flex-wrap items-center gap-3">
+						<input
+							className="w-full max-w-md rounded-lg border border-zinc-200 px-3 py-2 text-sm"
+							placeholder="Pesquisar por número, cliente ou NIF..."
+							value={query}
+							onChange={(e) => setQuery(e.target.value)}
+						/>
+						<MonthPicker value={month} onChange={setMonth} allowAll />
+						<p className="text-sm text-zinc-500 sm:ml-auto">
+							<strong className="text-zinc-800">{filtered.length}</strong> fatura{filtered.length === 1 ? "" : "s"} ·{" "}
+							<strong className="text-zinc-800">
+								{filtered.reduce((t, i) => t + Number(i.totalAmount || 0), 0).toLocaleString("pt-PT", { minimumFractionDigits: 2 })} CVE
+							</strong>
+							{month ? ` em ${monthLabel(month)}` : " no total"}
+						</p>
+					</div>
 					<DataTable
 						columns={[
 							{ key: "documentNumber", label: "Nº" },

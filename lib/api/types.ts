@@ -683,6 +683,7 @@ export type RentalReport = {
 	source: string;
 	rows: RentalReportRow[];
 	perVehicle: RentalReportVehicle[];
+	byMonth: RentalReportMonth[];
 	totals: {
 		rentals: number;
 		systemRentals: number;
@@ -695,4 +696,44 @@ export type RentalReport = {
 		externalValue: number;
 		totalValue: number;
 	};
+};
+
+// Vista por mês do painel (GET /dashboard/stats/month). Valores null sem "finance.view".
+export type MonthPeriodStats = {
+	month: string; // "2026-11"
+	from: string;
+	to: string;
+	rentals: number;
+	systemRentals: number;
+	externalRentals: number;
+	rentedDays: number;
+	occupancyPercent: number;
+	vehicles: number;
+	revenue: number | null;
+	revenueSystem: number | null;
+	revenueExternal: number | null;
+	pending: number | null;
+	pendingCount: number;
+	cancelled: number | null;
+	cancelledCount: number;
+	newBookings: number;
+	newUsers: number;
+	dailyRevenue: { date: string; value: number }[];
+	revenueByStatus: Record<string, number>;
+};
+
+export type MonthStats = { current: MonthPeriodStats; previous: MonthPeriodStats };
+
+export type RentalReportMonth = {
+	month: string;
+	rentals: number;
+	systemRentals: number;
+	externalRentals: number;
+	days: number;
+	systemDays: number;
+	externalDays: number;
+	occupancyPercent: number;
+	systemValue: number;
+	externalValue: number;
+	totalValue: number;
 };

@@ -48,7 +48,7 @@ function barColor(percent: number) {
 	return "bg-red-500";
 }
 
-export default function FleetOccupancy() {
+export default function FleetOccupancy({ month }: { month?: string } = {}) {
 	const { authFetch } = useAuth();
 	const [days, setDays] = useState<number>(30);
 	const [sort, setSort] = useState<SortKey>("occupancy");
@@ -62,7 +62,7 @@ export default function FleetOccupancy() {
 		setErr(null);
 		(async () => {
 			try {
-				const res = await authFetch(endpoints.dashboard.fleetOccupancy(days));
+				const res = await authFetch(month ? endpoints.dashboard.fleetOccupancyMonth(month) : endpoints.dashboard.fleetOccupancy(days));
 				if (!res.ok) throw new Error(`Erro ao carregar a ocupação da frota (HTTP ${res.status}).`);
 				const json = (await res.json()) as FleetOccupancyData;
 				if (!cancelled) setData(json);
@@ -76,7 +76,7 @@ export default function FleetOccupancy() {
 			cancelled = true;
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [days]);
+	}, [days, month]);
 
 	const rows = useMemo(() => {
 		const list = [...(data?.vehicles ?? [])];
@@ -96,7 +96,7 @@ export default function FleetOccupancy() {
 				<p className="text-sm font-medium text-zinc-500 m-0">
 					Dias alugados de cada viatura, receita e há quanto tempo está parada.
 				</p>
-				<div className="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-700 p-0.5 self-start" role="group" aria-label="Período">
+				{!month && <div className="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-700 p-0.5 self-start" role="group" aria-label="Período">
 					{PERIODS.map((p) => (
 						<button
 							key={p}
@@ -108,7 +108,7 @@ export default function FleetOccupancy() {
 							{p} dias
 						</button>
 					))}
-				</div>
+				</div>}
 			</div>
 
 			{err ? (

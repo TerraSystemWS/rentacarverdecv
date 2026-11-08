@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import MonthPicker from "@/app/ui/dash/MonthPicker";
 import TopNav from "@/app/ui/dash/topNav";
 import PageShell from "@/app/ui/dash/PageShell";
 import DataTable from "@/app/ui/dash/DataTable";
@@ -42,6 +43,8 @@ export default function BookingsPage() {
 	// CANCELADAS também saem de "Ativas" para a sua própria aba.
 	type Tab = "active" | "completed" | "cancelled";
 	const [tab, setTab] = useState<Tab>("active");
+	// Concluídas/Canceladas por mês ("" = todos os meses, como antes).
+	const [listMonth, setListMonth] = useState<string>("");
 
 	// Dialog State
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -298,8 +301,8 @@ export default function BookingsPage() {
 		setErr(null);
 		try {
 			const data = await apiFetch<BookingRow[]>(
-				activeTab === "completed" ? endpoints.bookings.completed
-					: activeTab === "cancelled" ? endpoints.bookings.cancelled
+				activeTab === "completed" ? endpoints.bookings.completed + (listMonth ? `?month=${listMonth}` : "")
+					: activeTab === "cancelled" ? endpoints.bookings.cancelled + (listMonth ? `?month=${listMonth}` : "")
 					: endpoints.bookings.list(100)
 			);
 			setRows(activeTab === "active" ? data.filter(b => b.status !== "CANCELADA") : data);
@@ -437,7 +440,7 @@ export default function BookingsPage() {
 	useEffect(() => {
 		fetchBookings(tab);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [tab]);
+	}, [tab, listMonth]);
 
 	return (
 		<div>
@@ -477,6 +480,9 @@ export default function BookingsPage() {
 							<Ban size={12} />
 							Canceladas
 						</button>
+						{tab !== "active" && (
+							<MonthPicker value={listMonth} onChange={setListMonth} allowAll className="ml-auto" />
+						)}
 					</div>
 
 					{loading && (

@@ -10,11 +10,14 @@ import StatCard, { computeTrend } from "@/app/ui/dash/StatCard";
 import RevenueOverview from "@/app/dashboard/_components/RevenueOverview";
 import CashflowDetails from "@/app/dashboard/_components/CashflowDetails";
 import FleetOccupancy from "@/app/dashboard/_components/FleetOccupancy";
+import MonthCashflow from "@/app/dashboard/_components/MonthCashflow";
+import MonthPicker, { monthFromUrl, monthToUrl } from "@/app/ui/dash/MonthPicker";
+import { currentMonth, monthLabel } from "@/lib/utils/months";
 import { StaffRequestBanner } from "@/app/dashboard/users/_components/staff-requests";
 import { can } from "@/lib/auth/staffLevel";
 
 import { endpoints } from "@/lib/api/endpoints";
-import type { DashboardSummary } from "@/lib/api/types";
+import type { DashboardSummary, MonthStats } from "@/lib/api/types";
 
 import { useAuth } from "@/app/auth/AuthContext";
 import {
@@ -36,6 +39,43 @@ export default function DashboardHome() {
 
 	const [data, setData] = useState<DashboardSummary | null>(null);
 	const [err, setErr] = useState<string | null>(null);
+	// Vista por mês: cada mês começa do zero; ?mes=AAAA-MM mostra um mês anterior.
+	const [month, setMonth] = useState<string>(currentMonth());
+	const [stats, setStats] = useState<MonthStats | null>(null);
+
+	useEffect(() => {
+		setMonth(monthFromUrl());
+	}, []);
+
+	function changeMonth(m: string) {
+		setMonth(m);
+		monthToUrl(m === currentMonth() ? "" : m);
+	}
+
+	useEffect(() => {
+		if (isLoading || !isAuthenticated) return;
+		let cancelled = false;
+		setStats(null);
+		authFetch(endpoints.dashboard.monthStats(month))
+			.then((r) => (r.ok ? r.json() : null))
+			.then((j) => {
+				if (!cancelled) setStats(j as MonthStats | null);
+			})
+			.catch(() => {});
+		return () => {
+			cancelled = true;
+		};
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [month, isLoading, isAuthenticated]);
+
+	const prevName = monthLabel(stats?.previous.month ?? currentMonth()).split(" ")[0].toLowerCase();
+	const monthTrend = (cur: number, prev: number, noun: string) => {
+		const detail = `${cur} ${noun} em ${monthLabel(month)} (${prev} em ${prevName})`;
+		if (prev === 0) return cur === 0 ? { text: `Sem ${noun} neste mês`, direction: "flat" as const, detail } : { text: `+${cur} ${noun} no mês`, direction: "up" as const, detail };
+		const pct = Math.round(((cur - prev) / prev) * 100);
+		if (pct === 0) return { text: `Igual a ${prevName}`, direction: "flat" as const, detail };
+		return { text: `${pct > 0 ? "+" : ""}${pct}% vs. ${prevName}`, direction: pct > 0 ? ("up" as const) : ("down" as const), detail };
+	};
 
 	useEffect(() => {
 		if (isLoading) return;
@@ -85,13 +125,19 @@ export default function DashboardHome() {
 		<main className="min-h-screen pb-20">
 			<TopNav
 				title="Bem-vindo de volta"
-				subtitle="Aqui está o que está a acontecer com a Rent a Car Verde hoje."
+				subtitle={month === currentMonth() ? "O que está a acontecer com a Rent a Car Verde este mês." : `Resumo de ${monthLabel(month)}.`}
 			/>
 
 			<PageShell>
 				<div className="max-w-7xl mx-auto space-y-10">
 					{/* Pedido de outro Superadmin para desativar/rebaixar esta conta: aceitar ou contestar. */}
 					<StaffRequestBanner enabled={can(user, "dashboard.access")} />
+					<div className="flex flex-wrap items-center justify-between gap-3">
+						<p className="text-sm font-medium text-zinc-500 m-0">
+							Cada mês começa do zero. Os meses anteriores ficam sempre disponíveis aqui.
+						</p>
+						<MonthPicker value={month} onChange={changeMonth} />
+					</div>
 					{isLoading || !data ? (
 						<div className="flex flex-col items-center justify-center min-h-[400px] gap-4 bg-white/50 rounded-3xl border border-dashed border-border/60">
 							<div className="relative">
@@ -119,7 +165,7 @@ export default function DashboardHome() {
 									label="Utilizadores"
 									value={data.users}
 									icon={UsersIcon}
-									trend={computeTrend(data.newUsers30d ?? 0, data.newUsersPrev30d ?? 0, "registos")}
+									trend={stats ? monthTrend(stats.current.newUsers, stats.previous.newUsers, "registos") : computeTrend(data.newUsers30d ?? 0, data.newUsersPrev30d ?? 0, "registos")}
 								/>
 								<StatCard
 									label="Veículos"
@@ -130,7 +176,7 @@ export default function DashboardHome() {
 									label="Reservas Ativas"
 									value={data.activeBookings}
 									icon={CalendarCheck}
-									trend={computeTrend(data.newBookings30d ?? 0, data.newBookingsPrev30d ?? 0, "reservas novas")}
+									trend={stats ? monthTrend(stats.current.newBookings, stats.previous.newBookings, "reservas novas") : computeTrend(data.newBookings30d ?? 0, data.newBookingsPrev30d ?? 0, "reservas novas")}
 								/>
 								<StatCard
 									label="Mensagens"
@@ -145,34 +191,49 @@ export default function DashboardHome() {
 							<div className="mt-10">
 								<h3 className="text-xl font-extrabold text-zinc-900 dark:text-zinc-50 mb-6 tracking-tight flex items-center gap-2">
 									<TrendingUp className="w-5 h-5 text-primary" />
-									Fluxo de Caixa
+									Fluxo de Caixa · {monthLabel(month)}
 								</h3>
-								<CashflowDetails
-									dailyIncome={data.dailyIncome}
-									weeklyIncome={data.weeklyIncome}
-									monthlyIncome={data.monthlyIncome}
-									pendingIncome={data.pendingIncome}
-									cancelledIncome={data.cancelledIncome ?? 0}
-									cancelledCount={data.cancelledCount ?? 0}
-								/>
+								{stats ? (
+									<MonthCashflow stats={stats} />
+								) : (
+									<CashflowDetails
+										dailyIncome={data.dailyIncome}
+										weeklyIncome={data.weeklyIncome}
+										monthlyIncome={data.monthlyIncome}
+										pendingIncome={data.pendingIncome}
+										cancelledIncome={data.cancelledIncome ?? 0}
+										cancelledCount={data.cancelledCount ?? 0}
+									/>
+								)}
 							</div>
 
 							{/* Revenue Overview Section - Full Width */}
 							<div className="mt-12">
-								<RevenueOverview
-									monthlyRevenue={data.monthlyRevenue}
-									revenueByStatus={data.revenueByStatus}
-									totalIncome={data.totalIncome}
-								/>
+								{stats ? (
+									<RevenueOverview
+										monthlyRevenue={{}}
+										revenueByStatus={stats.current.revenueByStatus}
+										totalIncome={stats.current.revenue ?? 0}
+										dailyRevenue={stats.current.dailyRevenue}
+										totalLabel={`Receita de ${monthLabel(month)}`}
+										subtitle="Receita paga em cada dia do mês (os alugueres que passam de um mês para o outro contam a parte dos dias)."
+									/>
+								) : (
+									<RevenueOverview
+										monthlyRevenue={data.monthlyRevenue}
+										revenueByStatus={data.revenueByStatus}
+										totalIncome={data.totalIncome}
+									/>
+								)}
 							</div>
 
 							{/* Ocupação da frota */}
 							<div className="mt-12">
 								<h3 className="text-xl font-extrabold text-zinc-900 dark:text-zinc-50 mb-6 tracking-tight flex items-center gap-2">
 									<Gauge className="w-5 h-5 text-primary" />
-									Ocupação da Frota
+									Ocupação da Frota · {monthLabel(month)}
 								</h3>
-								<FleetOccupancy />
+								<FleetOccupancy month={month} />
 							</div>
 							</>)}
 

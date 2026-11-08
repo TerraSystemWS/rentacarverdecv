@@ -6,6 +6,10 @@ type RevenueOverviewProps = {
     monthlyRevenue: Record<string, number>;
     revenueByStatus: Record<string, number>;
     totalIncome: number;
+    /** Vista por mês: receita de cada dia do mês escolhido (substitui o gráfico mensal). */
+    dailyRevenue?: { date: string; value: number }[];
+    totalLabel?: string;
+    subtitle?: string;
 };
 
 const STATUS_COLORS: Record<string, string> = {
@@ -17,9 +21,9 @@ const STATUS_COLORS: Record<string, string> = {
     CANCELADA: "#ef4444",
 };
 
-export default function RevenueOverview({ monthlyRevenue, revenueByStatus, totalIncome }: RevenueOverviewProps) {
-    // Transform monthly data for line chart
-    const monthlyData = Object.entries(monthlyRevenue ?? {})
+export default function RevenueOverview({ monthlyRevenue, revenueByStatus, totalIncome, dailyRevenue, totalLabel, subtitle }: RevenueOverviewProps) {
+    // Transform monthly data for line chart (ou, na vista por mês, um ponto por dia)
+    const monthlyData = dailyRevenue ? dailyRevenue.map((d) => ({ month: d.date.substring(8), revenue: d.value })) : Object.entries(monthlyRevenue ?? {})
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([month, revenue]) => ({
             month: month.substring(5), // Get MM from YYYY-MM
@@ -54,10 +58,10 @@ export default function RevenueOverview({ monthlyRevenue, revenueByStatus, total
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                 <div>
                     <h2 className="text-xl md:text-3xl font-black tracking-tight text-gray-900">Análise de Receitas</h2>
-                    <p className="text-sm md:text-base text-gray-500 mt-1.5 font-medium">Visão detalhada do desempenho financeiro</p>
+                    <p className="text-sm md:text-base text-gray-500 mt-1.5 font-medium">{subtitle ?? "Visão detalhada do desempenho financeiro"}</p>
                 </div>
                 <div className="text-left sm:text-right bg-secondary/5 p-4 rounded-2xl md:bg-transparent md:p-0">
-                    <p className="text-xs md:text-sm uppercase tracking-widest text-gray-400 font-black">Total Acumulado</p>
+                    <p className="text-xs md:text-sm uppercase tracking-widest text-gray-400 font-black">{totalLabel ?? "Total Acumulado"}</p>
                     <p className="text-2xl md:text-4xl font-black text-primary mt-1.5 min-w-fit">
                         {new Intl.NumberFormat("pt-PT", { style: "currency", currency: "CVE" }).format(totalIncome)}
                     </p>
@@ -68,7 +72,7 @@ export default function RevenueOverview({ monthlyRevenue, revenueByStatus, total
             <div className="grid gap-8 lg:grid-cols-2">
                 {/* Line Chart - Monthly Revenue */}
                 <div className="space-y-4">
-                    <h3 className="text-lg font-bold text-gray-900">Receita Mensal</h3>
+                    <h3 className="text-lg font-bold text-gray-900">{dailyRevenue ? "Receita por dia" : "Receita Mensal"}</h3>
                     <div className="h-[300px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <LineChart data={monthlyData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
