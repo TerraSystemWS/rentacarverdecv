@@ -25,6 +25,8 @@ export const rankOf = (me: Me | any): number => me?.rank ?? 0;
 const PAGE_PERMISSIONS: [string, string[]][] = [
 	["/dashboard/bookings", ["bookings.view"]],
 	["/dashboard/calendar", ["bookings.view"]],
+	["/dashboard/external-rentals", ["bookings.view"]],
+	["/dashboard/reports", ["finance.view"]],
 	["/dashboard/vehicles", ["vehicles.view"]],
 	["/dashboard/locations", ["locations.manage"]],
 	["/dashboard/drivers", ["content.manage"]],

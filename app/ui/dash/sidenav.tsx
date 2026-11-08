@@ -33,6 +33,8 @@ import {
 	Briefcase,
 	Archive,
 	ShieldCheck,
+	CalendarX2,
+	BarChart3,
 } from "lucide-react";
 import { useSidebar } from "@/app/context/SidebarContext";
 
@@ -53,6 +55,7 @@ const allGroups: Group[] = [
 			{ label: "Reservas", href: "/dashboard/bookings", icon: CalendarDays },
 			{ label: "Veículos", href: "/dashboard/vehicles", icon: Car },
 			{ label: "Calendário", href: "/dashboard/calendar", icon: CalendarDays },
+			{ label: "Alugueres por fora", href: "/dashboard/external-rentals", icon: CalendarX2 },
 			{ label: "Motoristas", href: "/dashboard/drivers", icon: UserSquare2 },
 			{ label: "Locais", href: "/dashboard/locations", icon: MapPin },
 		],
@@ -83,6 +86,7 @@ const allGroups: Group[] = [
 		icon: Receipt,
 		items: [
 			{ label: "Faturação", href: "/dashboard/invoices", icon: Receipt },
+			{ label: "Relatório de alugueres", href: "/dashboard/reports/rentals", icon: BarChart3 },
 			{ label: "Configuração da Empresa", href: "/dashboard/company-settings", icon: Settings2 },
 		],
 	},

@@ -110,7 +110,7 @@ export default function BookingForm({ onSubmit, onCancel, isSubmitting, initialD
         }
 
         if (!initialData && bookedIntervals.some(b => new Date(start) < b.end && new Date(end) > b.start)) {
-            setError("Este veículo já está reservado para o período selecionado.");
+            setError("Este veículo já está ocupado nesse período (reservado ou alugado por fora).");
             return;
         }
 

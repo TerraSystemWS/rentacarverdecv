@@ -224,6 +224,19 @@ export const endpoints = {
 		markAllRead: "/dashboard/notifications/read-all",
 		stream: "/dashboard/notifications/stream",
 	},
+	externalRentals: {
+		list: (status: string, vehicleId?: number) =>
+			`/dashboard/external-rentals?status=${status}${vehicleId ? `&vehicleId=${vehicleId}` : ""}`,
+		create: "/dashboard/external-rentals",
+		update: (id: number) => `/dashboard/external-rentals/${id}`,
+		end: (id: number) => `/dashboard/external-rentals/${id}/end`,
+		cancel: (id: number) => `/dashboard/external-rentals/${id}/cancel`,
+	},
+	reports: {
+		rentals: (q: string) => `/dashboard/reports/rentals?${q}`,
+		rentalsCsv: (q: string) => `/dashboard/reports/rentals.csv?${q}`,
+		rentalsPdf: (q: string) => `/dashboard/reports/rentals.pdf?${q}`,
+	},
 	invoices: {
 		list: "/dashboard/invoices",
 		mine: "/dashboard/invoices/mine",

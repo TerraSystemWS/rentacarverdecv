@@ -353,6 +353,8 @@ export type Vehicle = {
 	pricePerDay: number;
 	available: boolean;
 	status?: "ACTIVE" | "MAINTENANCE" | "ARCHIVED";
+	externalFrom?: string | null; // aluguer por fora ativo (só em /dashboard/vehicles)
+	externalUntil?: string | null;
 	images: VehicleImage[];
 	classType?: string;
 	gearbox?: string;
@@ -610,3 +612,87 @@ export type RoleRow = {
 export type PermissionRow = { code: string; label: string; description: string | null; group: string };
 
 export type AppSettingRow = { key: string; value: string; label: string; description: string | null };
+
+// Aluguer feito fora do sistema (Excel, Booking.com…): bloqueia o carro até ao fim.
+export type ExternalRentalSource = "EXCEL" | "BOOKING_COM" | "RENTALCARS" | "BALCAO" | "OUTRO";
+
+export const EXTERNAL_SOURCES: { value: ExternalRentalSource; label: string }[] = [
+	{ value: "EXCEL", label: "Folha de Excel" },
+	{ value: "BOOKING_COM", label: "Booking.com" },
+	{ value: "RENTALCARS", label: "Rentalcars" },
+	{ value: "BALCAO", label: "Balcão" },
+	{ value: "OUTRO", label: "Outro" },
+];
+
+export type ExternalRental = {
+	id: number;
+	vehicleId: number;
+	vehicleName: string;
+	licensePlate: string | null;
+	startDate: string;
+	endDate: string;
+	source: ExternalRentalSource;
+	sourceDetail: string | null;
+	sourceLabel: string;
+	customerName: string | null;
+	amount: number | null; // null sem a permissão finance.view
+	reference: string | null;
+	notes: string | null;
+	status: "ACTIVE" | "CANCELLED";
+	state: "SCHEDULED" | "ONGOING" | "ENDED" | "CANCELLED";
+	createdAt: string;
+};
+
+export type RentalReportRow = {
+	type: "SYSTEM" | "EXTERNAL";
+	source: string;
+	reference: string;
+	id: number;
+	vehicleId: number;
+	vehicle: string;
+	licensePlate: string | null;
+	start: string;
+	end: string;
+	days: number;
+	daysInPeriod: number;
+	customer: string | null;
+	value: number | null;
+	valueInPeriod: number | null;
+	status: string;
+	note: string | null;
+};
+
+export type RentalReportVehicle = {
+	vehicleId: number;
+	vehicle: string;
+	licensePlate: string | null;
+	systemRentals: number;
+	externalRentals: number;
+	systemDays: number;
+	externalDays: number;
+	occupancyPercent: number;
+	systemValue: number;
+	externalValue: number;
+	totalValue: number;
+};
+
+export type RentalReport = {
+	from: string;
+	to: string;
+	periodDays: number;
+	source: string;
+	rows: RentalReportRow[];
+	perVehicle: RentalReportVehicle[];
+	totals: {
+		rentals: number;
+		systemRentals: number;
+		externalRentals: number;
+		days: number;
+		systemDays: number;
+		externalDays: number;
+		occupancyPercent: number;
+		systemValue: number;
+		externalValue: number;
+		totalValue: number;
+	};
+};

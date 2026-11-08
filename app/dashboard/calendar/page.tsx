@@ -14,7 +14,7 @@ import TopNav from "@/app/ui/dash/topNav";
 import PageShell from "@/app/ui/dash/PageShell";
 import { apiFetch } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
-import { BookingRow } from "@/lib/api/types";
+import { BookingRow, ExternalRental } from "@/lib/api/types";
 
 // Setup the localizer
 moment.locale('pt');
@@ -28,6 +28,7 @@ interface CalendarEvent {
     end: Date;
     booking: BookingRow;
     resourceId?: number;
+    external?: ExternalRental; // aluguer feito por fora (não se arrasta)
 }
 
 export default function CalendarPage() {
@@ -39,7 +40,21 @@ export default function CalendarPage() {
     async function fetchBookings() {
         setLoading(true);
         try {
-            const data = await apiFetch<BookingRow[]>(endpoints.bookings.list(1000));
+            const [data, external] = await Promise.all([
+                apiFetch<BookingRow[]>(endpoints.bookings.list(1000)),
+                apiFetch<ExternalRental[]>(endpoints.externalRentals.list("ALL")).catch(() => [] as ExternalRental[]),
+            ]);
+            const externalEvents: CalendarEvent[] = external
+                .filter((x) => x.status === "ACTIVE")
+                .map((x) => ({
+                    id: -x.id, // não colide com os ids das reservas
+                    title: `${x.vehicleName} - Por fora · ${x.sourceLabel}${x.customerName ? ` (${x.customerName})` : ""}`,
+                    start: new Date(x.startDate),
+                    end: new Date(x.endDate),
+                    booking: { status: "EXTERNAL", vehicle_id: x.vehicleId } as unknown as BookingRow,
+                    resourceId: x.vehicleId,
+                    external: x,
+                }));
             const calendarEvents = data.map((b) => ({
                 id: b.id,
                 title: `${b.vehicle_title} - ${b.customer_name} (${b.status})`,
@@ -48,7 +63,7 @@ export default function CalendarPage() {
                 booking: b,
                 resourceId: b.vehicle_id,
             }));
-            setEvents(calendarEvents);
+            setEvents([...calendarEvents, ...externalEvents]);
         } catch (e: any) {
             console.error("Failed to load bookings for calendar", e);
         } finally {
@@ -83,11 +98,11 @@ export default function CalendarPage() {
             // Re-fetch to normalize formatting and ensure total_price recalculation propagates 
             // if we needed to display it, but optimistic update is usually fine.
             fetchBookings();
-        } catch (error) {
+        } catch (error: any) {
             console.error("Failed to update booking dates", error);
             // Revert changes on fail
             fetchBookings();
-            Swal.fire({ icon: "error", title: "Erro", text: "Erro ao tentar atualizar as datas da reserva.", confirmButtonColor: "#3085d6" });
+            Swal.fire({ icon: "error", title: "Erro", text: error?.message || "Erro ao tentar atualizar as datas da reserva.", confirmButtonColor: "#3085d6" });
         }
     };
 
@@ -100,7 +115,7 @@ export default function CalendarPage() {
     // bookings/page.tsx e RevenueOverview.tsx.
     const eventPropGetter = (event: CalendarEvent) => {
         let backgroundColor = '#3b82f6'; // fallback: blue
-        switch (event.booking.status) {
+        switch (event.external ? 'EXTERNAL' : (event.booking.status as string)) {
             case 'PENDENTE':
                 backgroundColor = '#f59e0b'; // amber
                 break;
@@ -119,6 +134,9 @@ export default function CalendarPage() {
             case 'CANCELADA':
                 backgroundColor = '#ef4444'; // red
                 break;
+            case 'EXTERNAL':
+                backgroundColor = '#475569'; // slate: alugado por fora
+                break;
         }
         return { style: { backgroundColor } };
     };
@@ -127,7 +145,7 @@ export default function CalendarPage() {
     // painel de reservas — arrastar no calendário deixaria de funcionar
     // (backend bloqueia com 409), por isso desliga-se visualmente aqui.
     const draggableAccessor = (event: CalendarEvent) =>
-        event.booking.status === 'PENDENTE' || event.booking.status === 'APROVADA';
+        !event.external && (event.booking.status === 'PENDENTE' || event.booking.status === 'APROVADA');
 
     return (
         <div>
