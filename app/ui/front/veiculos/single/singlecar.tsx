@@ -257,6 +257,15 @@ const VehicleSingle: React.FC<VehicleSingleProps> = ({ vehicle }) => {
 							link: (chunks) => <a href="/profile" className="font-bold underline">{chunks}</a>,
 						}),
 					});
+				} else if (errorData.code === "PENDING_BOOKING_EXISTS" && errorData.bookingId) {
+					// Só uma reserva por pagar de cada vez: link para pagar a que já existe.
+					setMessage({
+						type: 'error',
+						text: t.rich("errors.pendingExists", {
+							message: errorData.message,
+							link: (chunks) => <a href={`/payment/${errorData.bookingId}`} className="font-bold underline">{chunks}</a>,
+						}),
+					});
 				} else {
 					setMessage({ type: 'error', text: errorData.message || t("errors.generic") });
 				}

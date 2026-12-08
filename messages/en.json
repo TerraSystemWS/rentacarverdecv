@@ -242,7 +242,8 @@
 			"profileIncomplete": "{message} <link>Complete my details now</link>",
 			"generic": "Something went wrong while processing your booking.",
 			"connection": "Couldn't reach the server. Please try again.",
-			"emailNotVerified": "{message} <link>Go to my account (resend the email)</link>"
+			"emailNotVerified": "{message} <link>Go to my account (resend the email)</link>",
+			"pendingExists": "{message} <link>Pay that booking now</link>"
 		},
 		"success": "Booking confirmed! Redirecting to payment...",
 		"voucher": {

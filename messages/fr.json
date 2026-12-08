@@ -242,7 +242,8 @@
 			"profileIncomplete": "{message} <link>Compléter mes informations maintenant</link>",
 			"generic": "Une erreur s'est produite lors du traitement de la réservation.",
 			"connection": "Impossible de joindre le serveur. Veuillez réessayer.",
-			"emailNotVerified": "{message} <link>Aller à mon espace (renvoyer l’email)</link>"
+			"emailNotVerified": "{message} <link>Aller à mon espace (renvoyer l’email)</link>",
+			"pendingExists": "{message} <link>Payer cette réservation maintenant</link>"
 		},
 		"success": "Réservation effectuée ! Redirection vers le paiement...",
 		"voucher": {

@@ -242,7 +242,8 @@
 			"profileIncomplete": "{message} <link>Completar os meus dados agora</link>",
 			"generic": "Ocorreu um erro ao processar a reserva.",
 			"connection": "Não foi possível ligar ao servidor. Tente de novo.",
-			"emailNotVerified": "{message} <link>Ir para a minha área (reenviar o email)</link>"
+			"emailNotVerified": "{message} <link>Ir para a minha área (reenviar o email)</link>",
+			"pendingExists": "{message} <link>Pagar essa reserva agora</link>"
 		},
 		"success": "Reserva feita! A redirecionar para o pagamento...",
 		"voucher": {
