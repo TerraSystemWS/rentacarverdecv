@@ -5,7 +5,7 @@ import Swal from 'sweetalert2';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import { useLocale, useTranslations } from "next-intl";
-import { Clock } from "lucide-react";
+import { Clock, ShieldCheck } from "lucide-react";
 import { dateFnsLocale, PICKER_DATE_FORMAT } from "@/lib/i18n/dateLocale";
 import { useVehicleTerms } from "@/lib/i18n/useVehicleTerms";
 import { useFormatPrice } from "@/lib/i18n/format";
@@ -561,6 +561,15 @@ const VehicleSingle: React.FC<VehicleSingleProps> = ({ vehicle }) => {
 											</div>
 										)}
 										<p className="mt-2 mb-0 text-xs text-gray-500">{t("voucher.periodNote")}</p>
+
+										{/* Caução: valor fixo da empresa, cobrado ao balcão no levantamento (não passa pelo sistema). */}
+										<div className="mt-4 flex items-start gap-2 rounded-lg border border-green-300 bg-green-50 p-3 text-sm text-green-900">
+											<ShieldCheck className="h-5 w-5 mt-0.5 shrink-0 text-green-700" aria-hidden="true" />
+											<p className="m-0">
+												<strong className="block">{t("deposit.title")}</strong>
+												<span className="text-xs">{t("deposit.text")}</span>
+											</p>
+										</div>
 
 										{/* O servidor cancela as reservas por pagar ao fim de 2 h (BookingExpiryService). */}
 										<p className="mt-4 mb-0 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">

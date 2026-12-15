@@ -246,6 +246,10 @@
 			"pendingExists": "{message} <link>Pay that booking now</link>"
 		},
 		"success": "Booking confirmed! Redirecting to payment...",
+		"deposit": {
+			"title": "Security deposit: 30,000 CVE (about €300)",
+			"text": "Paid when you pick up the car. It is not included in the booking price."
+		},
 		"voucher": {
 			"label": "Promo code",
 			"placeholder": "E.g. SUMMER25",
