@@ -247,7 +247,7 @@
 		},
 		"success": "Reserva feita! A redirecionar para o pagamento...",
 		"deposit": {
-			"title": "Caução: 30.000 CVE (cerca de 300 €)",
+			"title": "Caução: 33.000 CVE (cerca de 300 €)",
 			"text": "Paga no levantamento da viatura, não está incluída no valor da reserva."
 		},
 		"voucher": {

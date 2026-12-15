@@ -247,7 +247,7 @@
 		},
 		"success": "Réservation effectuée ! Redirection vers le paiement...",
 		"deposit": {
-			"title": "Caution : 30 000 CVE (environ 300 €)",
+			"title": "Caution : 33 000 CVE (environ 300 €)",
 			"text": "Versée au retrait du véhicule. Elle n’est pas incluse dans le prix de la réservation."
 		},
 		"voucher": {
