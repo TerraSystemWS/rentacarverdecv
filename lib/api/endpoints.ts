@@ -86,6 +86,8 @@ export const endpoints = {
 		delete: (id: number) => `/dashboard/bookings/${id}`,
 		createPublic: "/public/bookings",
 		licensePhoto: (id: number) => `/dashboard/bookings/${id}/documents/license-photo`,
+		refundQuote: (id: number) => `/dashboard/bookings/${id}/refund-quote`,
+		cancelRefund: (id: number) => `/dashboard/bookings/${id}/cancel-refund`,
 	},
 	messages: {
 		// Conversas (formulário de Contacto + caixa de email reservas@). Os ids
@@ -240,6 +242,11 @@ export const endpoints = {
 		rentals: (q: string) => `/dashboard/reports/rentals?${q}`,
 		rentalsCsv: (q: string) => `/dashboard/reports/rentals.csv?${q}`,
 		rentalsPdf: (q: string) => `/dashboard/reports/rentals.pdf?${q}`,
+	},
+	refunds: {
+		list: (status: string) => `/dashboard/refunds?status=${status}`,
+		pendingCount: "/dashboard/refunds/pending-count",
+		complete: (id: number) => `/dashboard/refunds/${id}/complete`,
 	},
 	invoices: {
 		list: "/dashboard/invoices",

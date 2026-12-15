@@ -53,7 +53,9 @@ export default function ProfilePage() {
     const [history, setHistory] = useState<PagedBookings | null>(null);
     const [historyLoading, setHistoryLoading] = useState(true);
 
-    const invoiceFor = (bookingId: number) => invoices.find((inv) => inv.bookingId === bookingId);
+    // Recibo e, se a reserva paga foi cancelada com reembolso, a nota de crédito.
+    const invoiceFor = (bookingId: number) => invoices.find((inv) => inv.bookingId === bookingId && inv.documentType !== "NOTA_CREDITO");
+    const creditNoteFor = (bookingId: number) => invoices.find((inv) => inv.bookingId === bookingId && inv.documentType === "NOTA_CREDITO");
 
     // Avaliações: uma por reserva CONCLUÍDA. O email pós-devolução traz
     // ?avaliar=<id da reserva>&estrelas=<1-5> e abre logo o formulário.
@@ -226,6 +228,15 @@ export default function ProfilePage() {
                                     <UnpaidExpiryNotice expiresAt={b.expires_at} compact />
                                 </div>
                             )}
+                            {b.status === "CANCELADA" && b.refund_status && (
+                                <p className={`-mt-3 mb-4 rounded-lg px-3 py-2 text-sm ${b.refund_status === "NONE" ? "bg-slate-50 text-slate-600" : "bg-sky-50 text-sky-800"}`}>
+                                    {b.refund_status === "PENDING"
+                                        ? t("refundPending", { amount: money(Number(b.refund_amount ?? 0)) })
+                                        : b.refund_status === "DONE"
+                                            ? t("refundDone", { amount: money(Number(b.refund_amount ?? 0)) })
+                                            : t("refundNone")}
+                                </p>
+                            )}
                         </div>
 
                         <div className="pt-4 border-t border-slate-200 flex justify-between items-center">
@@ -293,6 +304,14 @@ export default function ProfilePage() {
                                     className="invoice-download-btn w-full text-center text-sm font-bold border border-green-400 bg-green-50 rounded-lg py-2 hover:bg-green-100 transition-colors"
                                 >
                                     {t("downloadInvoice")}
+                                </button>
+                            )}
+                            {creditNoteFor(b.id) && (
+                                <button
+                                    onClick={() => handleDownloadInvoice(creditNoteFor(b.id)!.id)}
+                                    className="invoice-download-btn w-full text-center text-sm font-bold border border-sky-300 bg-sky-50 rounded-lg py-2 hover:bg-sky-100 transition-colors"
+                                >
+                                    {t("downloadCreditNote")}
                                 </button>
                             )}
                             {/* Avalia-se o aluguer na reserva original, não nas extensões. */}

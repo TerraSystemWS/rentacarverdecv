@@ -387,7 +387,11 @@
 		"extendTotal": "Total à payer :",
 		"extendConfirm": "Confirmer et payer",
 		"extendBack": "Retour",
-		"extendError": "Impossible de prolonger la location. Réessayez."
+		"extendError": "Impossible de prolonger la location. Réessayez.",
+		"downloadCreditNote": "Télécharger l'avoir",
+		"refundPending": "Annulée par notre équipe. Nous rembourserons {amount} (sous 5 jours ouvrables).",
+		"refundDone": "Remboursement de {amount} effectué.",
+		"refundNone": "Annulée sans remboursement, conformément à la politique d'annulation."
 	},
 	"myData": {
 		"complete": "Vos informations sont complètes — vous pouvez maintenant réserver un véhicule.",
@@ -563,7 +567,10 @@
 		"total": "Total",
 		"issuedAt": "Date d'émission",
 		"invalidTitle": "Document invalide",
-		"invalidText": "Impossible de confirmer l'authenticité de ce document — le code ne correspond à aucun reçu émis par Rent a Car Verde, ou les montants ont été modifiés. Contactez <email>reservas@rentacarverde.cv</email> si vous pensez qu'il s'agit d'une erreur."
+		"invalidText": "Impossible de confirmer l'authenticité de ce document — le code ne correspond à aucun reçu émis par Rent a Car Verde, ou les montants ont été modifiés. Contactez <email>reservas@rentacarverde.cv</email> si vous pensez qu'il s'agit d'une erreur.",
+		"docType": "Type de document",
+		"receipt": "Reçu",
+		"creditNote": "Avoir (remboursement)"
 	},
 	"meta": {
 		"defaultTitle": "Rent a Car Verde | Location de voitures au Cap-Vert",

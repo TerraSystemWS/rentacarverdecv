@@ -18,6 +18,7 @@ interface VerificationResult {
 	ivaRate: string | null;
 	ivaAmount: string | null;
 	issuedAt: string | null;
+	documentType?: "RECIBO" | "NOTA_CREDITO" | null;
 }
 
 function VerificarContent() {
@@ -63,6 +64,10 @@ function VerificarContent() {
 						</div>
 						<table className="w-full text-sm">
 							<tbody>
+								<tr className="border-t border-slate-100">
+									<td className="py-2 text-slate-500">{t("docType")}</td>
+									<td className="py-2 text-right">{result.documentType === "NOTA_CREDITO" ? t("creditNote") : t("receipt")}</td>
+								</tr>
 								<tr className="border-t border-slate-100">
 									<td className="py-2 text-slate-500">{t("number")}</td>
 									<td className="py-2 text-right font-bold">{result.documentNumber}</td>

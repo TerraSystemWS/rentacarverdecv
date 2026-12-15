@@ -387,7 +387,11 @@
 		"extendTotal": "Total to pay:",
 		"extendConfirm": "Confirm and pay",
 		"extendBack": "Back",
-		"extendError": "The rental could not be extended. Please try again."
+		"extendError": "The rental could not be extended. Please try again.",
+		"downloadCreditNote": "Download credit note",
+		"refundPending": "Cancelled by our team. We will refund {amount} (within 5 business days).",
+		"refundDone": "Refund of {amount} made.",
+		"refundNone": "Cancelled without a refund, under the Cancellation Policy."
 	},
 	"myData": {
 		"complete": "Your details are complete — you can now book vehicles.",
@@ -563,7 +567,10 @@
 		"total": "Total",
 		"issuedAt": "Issue date",
 		"invalidTitle": "Invalid document",
-		"invalidText": "We couldn't confirm this document — the code doesn't match any receipt issued by Rent a Car Verde, or the amounts have been altered. Contact <email>reservas@rentacarverde.cv</email> if you think this is a mistake."
+		"invalidText": "We couldn't confirm this document — the code doesn't match any receipt issued by Rent a Car Verde, or the amounts have been altered. Contact <email>reservas@rentacarverde.cv</email> if you think this is a mistake.",
+		"docType": "Document type",
+		"receipt": "Receipt",
+		"creditNote": "Credit note (refund)"
 	},
 	"meta": {
 		"defaultTitle": "Rent a Car Verde | Car hire in Cape Verde",

@@ -40,6 +40,7 @@ const PAGE_PERMISSIONS: [string, string[]][] = [
 	["/dashboard/subscribers", ["marketing.manage"]],
 	["/dashboard/vouchers", ["vouchers.manage"]],
 	["/dashboard/invoices", ["finance.view"]],
+	["/dashboard/refunds", ["finance.view"]],
 	["/dashboard/company-settings", ["company.manage"]],
 	["/dashboard/users", ["clients.view"]],
 	["/dashboard/messages", ["messages.manage"]],

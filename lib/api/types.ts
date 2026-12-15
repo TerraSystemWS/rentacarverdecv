@@ -256,6 +256,59 @@ export type BookingRow = {
 	late_fee?: number;
 	/** Cobrança do atraso já registada no "Devolveu". */
 	late_fee_booking_id?: number | null;
+	/** Reserva paga cancelada pela equipa: PENDING (estorno por fazer), DONE (estornada), NONE (sem reembolso). */
+	refund_status?: "PENDING" | "DONE" | "NONE" | null;
+	/** Valor a devolver / devolvido. */
+	refund_amount?: number | null;
+};
+
+/** Antes de cancelar uma reserva paga (GET /dashboard/bookings/{id}/refund-quote). */
+export type RefundQuote = {
+	bookingId: number;
+	status: string;
+	cancellable: boolean;
+	blockReason?: string | null;
+	paidAmount: number;
+	suggestedAmount: number;
+	hoursBeforePickup: number;
+	freeCancellation: boolean;
+	freeCancellationUntil: string;
+	pickupAt: string;
+	merchantRef?: string | null;
+	/** CP/TID da compra na rede vinti4 (para encontrar a transação no Portal do Comerciante). */
+	sispTransaction?: string | null;
+	paidOnline: boolean;
+	paidExtensionIds: number[];
+};
+
+/** Reembolso de uma reserva paga cancelada (GET /dashboard/refunds). */
+export type Refund = {
+	id: number;
+	booking_id: number;
+	customer_name: string;
+	customer_email?: string | null;
+	vehicle_title: string;
+	start_at: string;
+	end_at: string;
+	paid_amount: number;
+	suggested_amount: number;
+	amount: number;
+	hours_before_pickup?: number | null;
+	/** Interno: não vai para o cliente. */
+	reason?: string | null;
+	status: "PENDING" | "DONE" | "NONE";
+	external_reference?: string | null;
+	refunded_at?: string | null;
+	requested_by?: string | null;
+	completed_by?: string | null;
+	created_at: string;
+	merchant_ref?: string | null;
+	sisp_transaction?: string | null;
+	paid_online: boolean;
+	receipt_id?: number | null;
+	receipt_number?: string | null;
+	credit_note_id?: number | null;
+	credit_note_number?: string | null;
 };
 
 /** Orçamento de uma extensão (GET /dashboard/bookings/me/{id}/extension-quote). */
@@ -484,6 +537,10 @@ export type Invoice = {
 	ivaRate?: string | null;
 	ivaAmount?: string | null;
 	createdAt: string;
+	/** RECIBO | NOTA_CREDITO (reembolso de uma reserva cancelada). */
+	documentType?: "RECIBO" | "NOTA_CREDITO";
+	/** Nota de crédito: o recibo que corrige. */
+	relatedInvoiceId?: number | null;
 };
 
 export type CompanyProfile = {
@@ -720,6 +777,9 @@ export type MonthPeriodStats = {
 	newUsers: number;
 	dailyRevenue: { date: string; value: number }[];
 	revenueByStatus: Record<string, number>;
+	/** Reembolsos de reservas pagas canceladas pela equipa (no mês em que deviam começar). */
+	refunded?: number | null;
+	refundCount?: number;
 };
 
 export type MonthStats = { current: MonthPeriodStats; previous: MonthPeriodStats };

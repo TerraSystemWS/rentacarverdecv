@@ -72,6 +72,11 @@ export default function MonthCashflow({ stats }: { stats: MonthStats }) {
 				<p>
 					{c.cancelledCount} reserva{c.cancelledCount === 1 ? "" : "s"} que deviam começar neste mês
 				</p>
+				{(c.refundCount ?? 0) > 0 && (
+					<p title="Reservas pagas canceladas pela equipa: o valor devolvido já não conta na receita">
+						Reembolsos: {cve(c.refunded ?? null)} ({c.refundCount} reserva{c.refundCount === 1 ? "" : "s"})
+					</p>
+				)}
 			</Card>
 		</div>
 	);

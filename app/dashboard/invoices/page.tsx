@@ -14,6 +14,11 @@ import { endpoints } from "@/lib/api/endpoints";
 import { Invoice } from "@/lib/api/types";
 import { fmtDateTime } from "@/lib/utils/format";
 
+// Nota de crédito (reembolso): conta a negativo nos totais.
+const isNC = (i: Invoice) => i.documentType === "NOTA_CREDITO";
+const signed = (i: Invoice, v?: string | null) => (isNC(i) ? -1 : 1) * Number(v || 0);
+const fmtCve = (v: number) => `${v.toLocaleString("pt-PT", { minimumFractionDigits: 2 })} CVE`;
+
 export default function InvoicesPage() {
 	const [invoices, setInvoices] = useState<Invoice[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -89,14 +94,28 @@ export default function InvoicesPage() {
 						<p className="text-sm text-zinc-500 sm:ml-auto">
 							<strong className="text-zinc-800">{filtered.length}</strong> fatura{filtered.length === 1 ? "" : "s"} ·{" "}
 							<strong className="text-zinc-800">
-								{filtered.reduce((t, i) => t + Number(i.totalAmount || 0), 0).toLocaleString("pt-PT", { minimumFractionDigits: 2 })} CVE
+								{filtered.reduce((t, i) => t + signed(i, i.totalAmount), 0).toLocaleString("pt-PT", { minimumFractionDigits: 2 })} CVE
 							</strong>
 							{month ? ` em ${monthLabel(month)}` : " no total"}
 						</p>
 					</div>
 					<DataTable
 						columns={[
-							{ key: "documentNumber", label: "Nº" },
+							{
+								key: "documentNumber",
+								label: "Nº",
+								render: (row: Invoice) =>
+									isNC(row) ? (
+										<div className="flex flex-col">
+											<span>{row.documentNumber}</span>
+											<span className="w-fit rounded bg-sky-50 px-1.5 py-0.5 text-[9px] font-bold uppercase text-sky-700 border border-sky-200" title={`Reembolso da reserva #${row.bookingId}`}>
+												Nota de crédito
+											</span>
+										</div>
+									) : (
+										row.documentNumber
+									),
+							},
 							{ key: "vehicleTitle", label: "Viatura" },
 							{
 								key: "customerName",
@@ -112,14 +131,18 @@ export default function InvoicesPage() {
 							{
 								key: "subtotal",
 								label: "Subtotal",
-								render: (row: Invoice) => row.subtotal ? `${Number(row.subtotal).toLocaleString("pt-PT", { minimumFractionDigits: 2 })} CVE` : "—",
+								render: (row: Invoice) => row.subtotal ? fmtCve(signed(row, row.subtotal)) : "—",
 							},
 							{
 								key: "ivaAmount",
 								label: "IVA",
-								render: (row: Invoice) => row.ivaAmount ? `${Number(row.ivaAmount).toLocaleString("pt-PT", { minimumFractionDigits: 2 })} CVE (${row.ivaRate ? Number(row.ivaRate) : "—"}%)` : "—",
+								render: (row: Invoice) => row.ivaAmount ? `${fmtCve(signed(row, row.ivaAmount))} (${row.ivaRate ? Number(row.ivaRate) : "—"}%)` : "—",
 							},
-							{ key: "totalAmount", label: "Total", render: (row: Invoice) => `${Number(row.totalAmount).toLocaleString("pt-PT", { minimumFractionDigits: 2 })} CVE` },
+							{
+								key: "totalAmount",
+								label: "Total",
+								render: (row: Invoice) => <span className={isNC(row) ? "font-bold text-sky-700" : ""}>{fmtCve(signed(row, row.totalAmount))}</span>,
+							},
 							{ key: "createdAt", label: "Data", render: (row: Invoice) => fmtDateTime(row.createdAt) },
 							{
 								key: "actions",

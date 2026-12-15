@@ -387,7 +387,11 @@
 		"extendTotal": "Total a pagar:",
 		"extendConfirm": "Confirmar e pagar",
 		"extendBack": "Voltar",
-		"extendError": "Não foi possível estender o aluguer. Tente de novo."
+		"extendError": "Não foi possível estender o aluguer. Tente de novo.",
+		"downloadCreditNote": "Descarregar nota de crédito",
+		"refundPending": "Cancelada pela nossa equipa. Vamos devolver {amount} (até 5 dias úteis).",
+		"refundDone": "Reembolso de {amount} efetuado.",
+		"refundNone": "Cancelada sem reembolso, de acordo com a Política de Cancelamento."
 	},
 	"myData": {
 		"complete": "Os seus dados estão completos — já pode reservar viaturas.",
@@ -563,7 +567,10 @@
 		"total": "Total",
 		"issuedAt": "Data de emissão",
 		"invalidTitle": "Documento inválido",
-		"invalidText": "Não foi possível confirmar a autenticidade deste documento — o código não corresponde a nenhum recibo emitido pela Rent a Car Verde, ou os valores foram alterados. Contacte <email>reservas@rentacarverde.cv</email> se acredita que isto é um erro."
+		"invalidText": "Não foi possível confirmar a autenticidade deste documento — o código não corresponde a nenhum recibo emitido pela Rent a Car Verde, ou os valores foram alterados. Contacte <email>reservas@rentacarverde.cv</email> se acredita que isto é um erro.",
+		"docType": "Tipo de documento",
+		"receipt": "Recibo",
+		"creditNote": "Nota de crédito (reembolso)"
 	},
 	"meta": {
 		"defaultTitle": "Rent a Car Verde | Aluguer de carros em Cabo Verde",

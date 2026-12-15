@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, useEffect, useMemo } from "react";
-import { canOpen } from "@/lib/auth/staffLevel";
+import { can, canOpen } from "@/lib/auth/staffLevel";
+import { apiFetch } from "@/lib/api/client";
+import { endpoints } from "@/lib/api/endpoints";
 import { useAuth } from "@/app/auth/AuthContext";
 import {
 	LayoutDashboard,
@@ -35,6 +37,7 @@ import {
 	ShieldCheck,
 	CalendarX2,
 	BarChart3,
+	Undo2,
 } from "lucide-react";
 import { useSidebar } from "@/app/context/SidebarContext";
 
@@ -86,6 +89,7 @@ const allGroups: Group[] = [
 		icon: Receipt,
 		items: [
 			{ label: "Faturação", href: "/dashboard/invoices", icon: Receipt },
+			{ label: "Reembolsos", href: "/dashboard/refunds", icon: Undo2 },
 			{ label: "Relatório de alugueres", href: "/dashboard/reports/rentals", icon: BarChart3 },
 			{ label: "Configuração da Empresa", href: "/dashboard/company-settings", icon: Settings2 },
 		],
@@ -124,6 +128,16 @@ export default function SideNav() {
 		const match = groups.find((g) => g.items.some((i) => pathname === i.href || pathname.startsWith(i.href + "/")));
 		if (match) setOpenGroup(match);
 	}, [pathname, groups]);
+
+	// Reembolsos por fazer (estorno no Portal da SISP): número ao lado do menu.
+	const [pendingRefunds, setPendingRefunds] = useState(0);
+	const seesRefunds = can(user, "finance.view");
+	useEffect(() => {
+		if (!seesRefunds) return;
+		apiFetch<{ count: number }>(endpoints.refunds.pendingCount)
+			.then((r) => setPendingRefunds(r.count ?? 0))
+			.catch(() => {});
+	}, [pathname, seesRefunds]);
 
 	const mountedRef = useRef(true);
 	useEffect(() => {
@@ -165,6 +179,11 @@ export default function SideNav() {
 						active ? "text-primary-foreground scale-110" : "group-hover:scale-110 group-hover:rotate-3"
 					].join(" ")} />
 					<span className="tracking-wide">{item.label}</span>
+					{item.href === "/dashboard/refunds" && pendingRefunds > 0 && (
+						<span className="min-w-5 rounded-full bg-amber-500 px-1.5 py-0.5 text-center text-[10px] font-black text-white" title="Reembolsos por fazer">
+							{pendingRefunds}
+						</span>
+					)}
 				</div>
 				{active ? (
 					<ChevronRight className="w-4 h-4 text-primary-foreground/50" />
