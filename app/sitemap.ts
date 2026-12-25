@@ -7,7 +7,8 @@ import { SERVER_API_BASE_URL, endpoints } from '@/lib/api/endpoints';
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const baseUrl = 'https://rentacarverde.cv';
+    // Com www: o domínio sem www redireciona para este.
+    const baseUrl = 'https://www.rentacarverde.cv';
 
     try {
         // Fetch all vehicles

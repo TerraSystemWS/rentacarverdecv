@@ -1,5 +1,6 @@
 "use client";
 
+import { loginUrlFor } from "@/lib/auth/afterLogin";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/app/auth/AuthContext";
 import { useRouter } from "next/navigation";
@@ -118,7 +119,8 @@ export default function ProfilePage() {
 
     useEffect(() => {
         if (!isLoading && !isAuthenticated) {
-            router.replace("/login");
+            // Guarda o ?avaliar=... do email para depois do login.
+            router.replace(loginUrlFor(window.location.pathname + window.location.search));
         }
     }, [isLoading, isAuthenticated, router]);
 

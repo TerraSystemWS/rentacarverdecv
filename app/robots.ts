@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
             allow: '/',
             disallow: '/dashboard/',
         },
-        sitemap: 'https://rentacarverdecv.com/sitemap.xml', // Placeholder URL, adjust to production URL
+        sitemap: 'https://www.rentacarverde.cv/sitemap.xml',
     };
 }

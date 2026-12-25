@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/app/auth/AuthContext";
 import { useRouter } from "next/navigation";
+import { afterLoginPath } from "@/lib/auth/afterLogin";
 import Link from "next/link";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { useLocale, useTranslations } from "next-intl";
@@ -39,7 +40,7 @@ export default function LoginPage() {
 	// Se já logado: admin → dashboard, não-admin → profile
 	useEffect(() => {
 		if (!isLoading && isAuthenticated) {
-			router.replace(isAdmin ? "/dashboard" : "/profile");
+			router.replace(isAdmin ? "/dashboard" : afterLoginPath("/profile"));
 		}
 	}, [isLoading, isAuthenticated, isAdmin, router]);
 

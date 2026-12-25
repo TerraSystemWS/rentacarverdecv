@@ -56,10 +56,10 @@ export default function BookingForm({ onSubmit, onCancel, isSubmitting, initialD
             setLoadingData(true);
             try {
                 const [vData, uData] = await Promise.all([
-                    apiFetch<Vehicle[]>("/public/vehicles?limit=100"), // Use public or dashboard list
+                    apiFetch<Vehicle[]>(endpoints.vehicles.dashboardList), // a lista pública não traz a matrícula
                     apiFetch<UserRow[]>(endpoints.users.list(100))
                 ]);
-                setVehicles(vData);
+                setVehicles(vData.filter(v => v.available && v.status === "ACTIVE"));
                 setCustomers(uData.filter(u => !u.roles?.some(r => r === "ROLE_ADMIN")));
             } catch (err: any) {
                 console.error("Failed to load form options", err);

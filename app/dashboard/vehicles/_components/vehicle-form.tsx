@@ -49,7 +49,7 @@ export default function VehicleForm({
         fuelUsage: initialData?.fuelUsage || "5-6L/100km",
         doors: initialData?.doors || 4,
         engineCapacity: initialData?.engineCapacity || "1400 ccm",
-        deposit: initialData?.deposit || 110,
+        deposit: initialData?.deposit || 33000,
         internalFeatures: initialData?.internalFeatures || [],
         externalFeatures: initialData?.externalFeatures || [],
         translations: initialData?.translations || {},
@@ -185,7 +185,7 @@ export default function VehicleForm({
                             <input name="pricePerDay" type="number" value={formData.pricePerDay} onChange={handleChange} required min="0" className="w-full rounded-lg border border-gray-300 p-2.5 outline-none focus:ring-2 focus:ring-blue-500/20" />
                         </div>
                         <div className="space-y-2">
-                            <label className="text-sm font-medium text-gray-700">Depósito (CVE/EUR)</label>
+                            <label className="text-sm font-medium text-gray-700">Depósito (CVE)</label>
                             <input name="deposit" type="number" value={formData.deposit} onChange={handleChange} required min="0" className="w-full rounded-lg border border-gray-300 p-2.5 outline-none focus:ring-2 focus:ring-blue-500/20" />
                         </div>
                         <div className="space-y-2">

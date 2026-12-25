@@ -22,8 +22,7 @@ import {
 	Briefcase,
 	Zap,
 	DoorOpen,
-	Cpu,
-	Wallet
+	Cpu
 } from "lucide-react";
 
 import { Vehicle } from "@/lib/api/types";
@@ -173,7 +172,6 @@ const VehicleSingle: React.FC<VehicleSingleProps> = ({ vehicle }) => {
 		{ label: t("specs.consumption"), value: vehicle.fuelUsage, icon: Zap },
 		{ label: t("specs.doors"), value: vehicle.doors, icon: DoorOpen },
 		{ label: t("specs.engine"), value: vehicle.engineCapacity, icon: Cpu },
-		{ label: t("specs.deposit"), value: vehicle.deposit ? `${vehicle.deposit} CVE` : "", icon: Wallet },
 	];
 
 	const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {

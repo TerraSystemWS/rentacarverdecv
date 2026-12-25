@@ -215,8 +215,7 @@
 			"luggage": "Luggage",
 			"consumption": "Fuel consumption",
 			"doors": "Doors",
-			"engine": "Engine size",
-			"deposit": "Deposit"
+			"engine": "Engine size"
 		},
 		"internalFeatures": "Interior features",
 		"externalFeatures": "Exterior features",

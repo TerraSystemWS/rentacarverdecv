@@ -215,8 +215,7 @@
 			"luggage": "Bagagem",
 			"consumption": "Consumo",
 			"doors": "Portas",
-			"engine": "Cilindrada",
-			"deposit": "Depósito"
+			"engine": "Cilindrada"
 		},
 		"internalFeatures": "Equipamento interior",
 		"externalFeatures": "Equipamento exterior",

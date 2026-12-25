@@ -9,6 +9,7 @@ import React, {
 	useState,
 } from "react";
 import { useRouter } from "next/navigation";
+import { afterLoginPath } from "@/lib/auth/afterLogin";
 import * as authApi from "./api";
 
 type Me = authApi.Me;
@@ -94,7 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 			if (isAdmin(me)) {
 				router.replace("/dashboard"); // admin dashboard
 			} else {
-				router.replace("/"); // não-admin → front
+				router.replace(afterLoginPath("/")); // não-admin → front
 			}
 		} finally {
 			setIsLoading(false);
