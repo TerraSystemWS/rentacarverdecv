@@ -204,6 +204,11 @@
 		"ldDescription": "Louez ce {name}"
 	},
 	"carDetail": {
+		"whatsapp": {
+			"button": "Demander sur WhatsApp",
+			"withDates": "Bonjour ! Je suis intéressé(e) par le {car}, du {start} à {startTime} au {end} à {endTime}. Est-il disponible ?",
+			"noDates": "Bonjour ! Je suis intéressé(e) par le {car}. Pouvez-vous me donner plus d’informations ?"
+		},
 		"pricePerDay": "Location/jour : {price}",
 		"details": "Détails du véhicule",
 		"specs": {

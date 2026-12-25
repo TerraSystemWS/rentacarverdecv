@@ -204,6 +204,11 @@
 		"ldDescription": "Alugue este {name}"
 	},
 	"carDetail": {
+		"whatsapp": {
+			"button": "Perguntar no WhatsApp",
+			"withDates": "Olá! Tenho interesse no {car}, de {start} às {startTime} até {end} às {endTime}. Está disponível?",
+			"noDates": "Olá! Tenho interesse no {car}. Pode dar-me mais informações?"
+		},
 		"pricePerDay": "Aluguer/dia: {price}",
 		"details": "Detalhes do veículo",
 		"specs": {

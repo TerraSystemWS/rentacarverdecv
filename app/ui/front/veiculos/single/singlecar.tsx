@@ -9,6 +9,7 @@ import { Clock, ShieldCheck } from "lucide-react";
 import { dateFnsLocale, PICKER_DATE_FORMAT } from "@/lib/i18n/dateLocale";
 import { useVehicleTerms } from "@/lib/i18n/useVehicleTerms";
 import { useFormatPrice } from "@/lib/i18n/format";
+import WhatsAppAsk from "./WhatsAppAsk";
 import VehicleGallery from "./veiculoGalery";
 import PopularVehicleBlock from "../../PopularVehicleBlock";
 import VehicleReviews from "../../reviews/VehicleReviews";
@@ -411,6 +412,7 @@ const VehicleSingle: React.FC<VehicleSingleProps> = ({ vehicle }) => {
 													</select>
 												</div>
 
+												{/* Datas livres sem sessão: dão a estimativa e a mensagem do WhatsApp */}
 												<label>{t("pickupDate")}</label>
 												<div className="input relative">
 													<i className="fa fa-calendar absolute right-3 top-3 text-gray-400 z-10 pointer-events-none"></i>
@@ -429,7 +431,6 @@ const VehicleSingle: React.FC<VehicleSingleProps> = ({ vehicle }) => {
 														className="form-controller w-full bg-transparent"
 														placeholderText={tSearch("datePlaceholder")}
 														required
-														disabled={!isAuthenticated}
 													/>
 												</div>
 
@@ -451,7 +452,6 @@ const VehicleSingle: React.FC<VehicleSingleProps> = ({ vehicle }) => {
 														className="form-controller w-full bg-transparent"
 														placeholderText={tSearch("datePlaceholder")}
 														required
-														disabled={!isAuthenticated}
 													/>
 												</div>
 
@@ -467,7 +467,6 @@ const VehicleSingle: React.FC<VehicleSingleProps> = ({ vehicle }) => {
 																onChange={handleInputChange}
 																className="form-controller"
 																required
-																disabled={!isAuthenticated}
 															/>
 														</div>
 													</div>
@@ -482,7 +481,6 @@ const VehicleSingle: React.FC<VehicleSingleProps> = ({ vehicle }) => {
 																onChange={handleInputChange}
 																className="form-controller"
 																required
-																disabled={!isAuthenticated}
 															/>
 														</div>
 													</div>
@@ -583,6 +581,13 @@ const VehicleSingle: React.FC<VehicleSingleProps> = ({ vehicle }) => {
 											>
 												{isSubmitting ? t("submitting") : t("submit")}
 											</button>
+											<WhatsAppAsk
+												vehicle={vehicle}
+												startDate={formData.startDate}
+												startTime={formData.startTime}
+												endDate={formData.endDate}
+												endTime={formData.endTime}
+											/>
 										</div>
 									</div>
 								</form>

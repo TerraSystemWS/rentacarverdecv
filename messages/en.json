@@ -204,6 +204,11 @@
 		"ldDescription": "Rent this {name}"
 	},
 	"carDetail": {
+		"whatsapp": {
+			"button": "Ask on WhatsApp",
+			"withDates": "Hello! I’m interested in the {car}, from {start} at {startTime} to {end} at {endTime}. Is it available?",
+			"noDates": "Hello! I’m interested in the {car}. Could you give me more information?"
+		},
 		"pricePerDay": "Rental/day: {price}",
 		"details": "Vehicle details",
 		"specs": {
