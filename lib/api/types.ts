@@ -46,9 +46,12 @@ export type DashboardSummary = {
 	weeklyIncome: number;
 	monthlyIncome: number;
 	pendingIncome: number;
-	/** Reservas canceladas sem pagamento: valor que não entrou. */
+	/** Expiradas: caíram sem nunca serem pagas (valor que não entrou). */
 	cancelledIncome?: number;
 	cancelledCount?: number;
+	/** Canceladas: pagas e depois canceladas (estorno feito ou por fazer). */
+	cancelledPaidIncome?: number;
+	cancelledPaidCount?: number;
 	monthlyRevenue: Record<string, number>;
 	revenueByStatus: Record<string, number>;
 };
@@ -771,8 +774,12 @@ export type MonthPeriodStats = {
 	revenueExternal: number | null;
 	pending: number | null;
 	pendingCount: number;
+	/** Expiradas: caíram sem nunca serem pagas. */
 	cancelled: number | null;
 	cancelledCount: number;
+	/** Canceladas: pagas e depois canceladas (estorno feito ou por fazer). */
+	cancelledPaid?: number | null;
+	cancelledPaidCount?: number;
 	newBookings: number;
 	newUsers: number;
 	dailyRevenue: { date: string; value: number }[];

@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Loader2, Lock, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/app/auth/AuthContext";
 import { authFetch } from "@/app/auth/api";
+import { loginUrlFor } from "@/lib/auth/afterLogin";
 import { endpoints } from "@/lib/api/endpoints";
 import { PaymentInitResponse, PaymentSummary } from "@/lib/api/types";
 import { countryName } from "@/lib/countries";
@@ -39,7 +40,7 @@ export default function PaymentPage() {
 
 	useEffect(() => {
 		if (!isLoading && !isAuthenticated) {
-			router.push("/login");
+			router.replace(loginUrlFor(window.location.pathname)); // volta aqui depois de entrar
 		}
 	}, [isLoading, isAuthenticated, router, bookingId]);
 

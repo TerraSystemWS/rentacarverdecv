@@ -203,6 +203,8 @@ export default function DashboardHome() {
 										pendingIncome={data.pendingIncome}
 										cancelledIncome={data.cancelledIncome ?? 0}
 										cancelledCount={data.cancelledCount ?? 0}
+										cancelledPaidIncome={data.cancelledPaidIncome ?? 0}
+										cancelledPaidCount={data.cancelledPaidCount ?? 0}
 									/>
 								)}
 							</div>

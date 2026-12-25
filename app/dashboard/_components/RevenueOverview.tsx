@@ -1,6 +1,7 @@
 "use client";
 
 import { LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { EXPIRED_COLOR } from '@/lib/utils/bookingStatus';
 
 type RevenueOverviewProps = {
     monthlyRevenue: Record<string, number>;
@@ -18,7 +19,8 @@ const STATUS_COLORS: Record<string, string> = {
     PAGA: "#8b5cf6",
     EM_CURSO: "#6366f1",
     CONCLUÍDA: "#10b981",
-    CANCELADA: "#ef4444",
+    CANCELADA: "#ef4444", // paga e depois cancelada
+    EXPIRADA: EXPIRED_COLOR, // nunca foi paga
 };
 
 export default function RevenueOverview({ monthlyRevenue, revenueByStatus, totalIncome, dailyRevenue, totalLabel, subtitle }: RevenueOverviewProps) {
@@ -118,7 +120,7 @@ export default function RevenueOverview({ monthlyRevenue, revenueByStatus, total
 
                 {/* Pie Chart - Revenue by Status */}
                 <div className="space-y-4">
-                    <h3 className="text-lg font-bold text-gray-900">Receita por Estado</h3>
+                    <h3 className="text-lg font-bold text-gray-900">Valor das Reservas por Estado</h3>
                     <div className="h-[300px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
@@ -145,7 +147,7 @@ export default function RevenueOverview({ monthlyRevenue, revenueByStatus, total
                                     }}
                                     formatter={(value: number | undefined) => [
                                         new Intl.NumberFormat("pt-PT", { style: "currency", currency: "CVE" }).format(value ?? 0),
-                                        "Receita"
+                                        "Valor"
                                     ]}
                                 />
                                 <Legend

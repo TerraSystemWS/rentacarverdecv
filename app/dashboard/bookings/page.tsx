@@ -5,7 +5,7 @@ import MonthPicker from "@/app/ui/dash/MonthPicker";
 import TopNav from "@/app/ui/dash/topNav";
 import PageShell from "@/app/ui/dash/PageShell";
 import DataTable from "@/app/ui/dash/DataTable";
-import { CalendarCheck, Loader2, Plus, Trash2, Lock, Ban, KeyRound, CheckCircle2, Paperclip, SearchCheck, Undo2 } from "lucide-react";
+import { CalendarCheck, Loader2, Plus, Trash2, Lock, Ban, TimerOff, KeyRound, CheckCircle2, Paperclip, SearchCheck, Undo2 } from "lucide-react";
 import Link from "next/link";
 import Swal from "sweetalert2";
 import { apiFetch } from "@/lib/api/client";
@@ -15,6 +15,7 @@ import type { BookingRow, RefundQuote } from "@/lib/api/types";
 import { useAuth } from "@/app/auth/AuthContext";
 import { can } from "@/lib/auth/staffLevel";
 import { fmtDateTime, fmtMoney } from "@/lib/utils/format";
+import { displayStatus } from "@/lib/utils/bookingStatus";
 import BookingDialog from "./_components/booking-dialog";
 import BookingForm from "./_components/booking-form";
 
@@ -44,8 +45,9 @@ export default function BookingsPage() {
 	// Reservas CONCLUÍDAS (pagas, levantadas e devolvidas) saem da lista ativa
 	// e ficam numa aba própria, normalmente oculta — já não podem ser editadas
 	// nem apagadas (o backend bloqueia com 409, ver DashboardController).
-	// CANCELADAS também saem de "Ativas" para a sua própria aba.
-	type Tab = "active" | "completed" | "cancelled";
+	// CANCELADAS também saem de "Ativas" para a sua própria aba; as que nunca
+	// foram pagas (fim do prazo de pagamento) ficam em "Expiradas".
+	type Tab = "active" | "completed" | "cancelled" | "expired";
 	const [tab, setTab] = useState<Tab>("active");
 	// Concluídas/Canceladas por mês ("" = todos os meses, como antes).
 	const [listMonth, setListMonth] = useState<string>("");
@@ -124,8 +126,8 @@ export default function BookingsPage() {
 					<span className="text-zinc-300">—</span>
 				),
 				status: (
-					<span className={`px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider shadow-sm border ${getStatusStyles(b.status)}`}>
-						{b.status}
+					<span className={`px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider shadow-sm border ${getStatusStyles(displayStatus(b))}`}>
+						{displayStatus(b)}
 					</span>
 				),
 				payment_status: (
@@ -183,10 +185,10 @@ export default function BookingsPage() {
 				);
 			}
 			return (
-				<div className="flex justify-end items-center gap-1.5 text-zinc-400" title="Reserva cancelada">
+				<div className="flex justify-end items-center gap-1.5 text-zinc-400" title={displayStatus(b) === "EXPIRADA" ? "Nunca foi paga" : "Reserva cancelada"}>
 					<Ban size={14} />
 					<span className="text-[10px] font-bold uppercase tracking-tight">
-						{b.refund_status === "DONE" ? "Cancelada · reembolsada" : b.refund_status === "NONE" ? "Cancelada · sem reembolso" : "Cancelada"}
+						{b.refund_status === "DONE" ? "Cancelada · reembolsada" : b.refund_status === "NONE" ? "Cancelada · sem reembolso" : displayStatus(b) === "EXPIRADA" ? "Expirada" : "Cancelada"}
 					</span>
 				</div>
 			);
@@ -351,10 +353,15 @@ export default function BookingsPage() {
 		try {
 			const data = await apiFetch<BookingRow[]>(
 				activeTab === "completed" ? endpoints.bookings.completed + (listMonth ? `?month=${listMonth}` : "")
-					: activeTab === "cancelled" ? endpoints.bookings.cancelled + (listMonth ? `?month=${listMonth}` : "")
+					: activeTab === "cancelled" || activeTab === "expired" ? endpoints.bookings.cancelled + (listMonth ? `?month=${listMonth}` : "")
 					: endpoints.bookings.list(100)
 			);
-			setRows(activeTab === "active" ? data.filter(b => b.status !== "CANCELADA") : data);
+			setRows(
+				activeTab === "active" ? data.filter(b => b.status !== "CANCELADA")
+					: activeTab === "cancelled" ? data.filter(b => displayStatus(b) === "CANCELADA")
+					: activeTab === "expired" ? data.filter(b => displayStatus(b) === "EXPIRADA")
+					: data
+			);
 		} catch (e: any) {
 			setErr(e?.message || "Erro ao carregar reservas.");
 		} finally {
@@ -370,7 +377,7 @@ export default function BookingsPage() {
 			});
 			if (newStatus === "CONCLUÍDA" || newStatus === "CANCELADA") {
 				// Sai da lista ativa assim que é concluída/cancelada — passa a
-				// viver só na aba "Concluídas"/"Canceladas".
+				// viver só na aba "Concluídas"/"Canceladas"/"Expiradas".
 				setRows(prev => prev.filter(r => r.id !== id));
 			} else {
 				// Usa a resposta completa do backend (não só o estado) para
@@ -625,6 +632,13 @@ export default function BookingsPage() {
 						>
 							<Ban size={12} />
 							Canceladas
+						</button>
+						<button
+							onClick={() => setTab("expired")}
+							className={`px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-tight transition-colors flex items-center gap-1.5 ${tab === "expired" ? "bg-primary text-white shadow-lg shadow-primary/20" : "bg-zinc-100 text-zinc-500 hover:bg-zinc-200"}`}
+						>
+							<TimerOff size={12} />
+							Expiradas
 						</button>
 						{tab !== "active" && (
 							<MonthPicker value={listMonth} onChange={setListMonth} allowAll className="ml-auto" />

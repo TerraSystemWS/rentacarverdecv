@@ -1,6 +1,6 @@
 "use client";
 
-import { Coins, Clock, XCircle, CalendarRange, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { Coins, Clock, XCircle, TimerOff, CalendarRange, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import type { MonthStats } from "@/lib/api/types";
 import { monthLabel } from "@/lib/utils/months";
 
@@ -48,7 +48,7 @@ export default function MonthCashflow({ stats }: { stats: MonthStats }) {
 	const p = stats.previous;
 	const prevName = monthLabel(p.month).split(" ")[0].toLowerCase();
 	return (
-		<div className="grid gap-4 md:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+		<div className="grid gap-4 md:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
 			<Card icon={Coins} dot="bg-green-500" label={`Receita de ${monthLabel(c.month)}`} value={cve(c.revenue)}>
 				<p>
 					{cve(c.revenueSystem)} do sistema · {cve(c.revenueExternal)} por fora
@@ -68,15 +68,20 @@ export default function MonthCashflow({ stats }: { stats: MonthStats }) {
 					{c.pendingCount} reserva{c.pendingCount === 1 ? "" : "s"} com dias neste mês
 				</p>
 			</Card>
-			<Card icon={XCircle} dot="bg-red-500" label="Canceladas sem pagamento" value={cve(c.cancelled)}>
+			<Card icon={XCircle} dot="bg-red-500" label="Canceladas" value={cve(c.cancelledPaid)}>
 				<p>
-					{c.cancelledCount} reserva{c.cancelledCount === 1 ? "" : "s"} que deviam começar neste mês
+					{c.cancelledPaidCount ?? 0} reserva{c.cancelledPaidCount === 1 ? " paga e depois cancelada" : "s pagas e depois canceladas"}
 				</p>
 				{(c.refundCount ?? 0) > 0 && (
 					<p title="Reservas pagas canceladas pela equipa: o valor devolvido já não conta na receita">
 						Reembolsos: {cve(c.refunded ?? null)} ({c.refundCount} reserva{c.refundCount === 1 ? "" : "s"})
 					</p>
 				)}
+			</Card>
+			<Card icon={TimerOff} dot="bg-gray-400" label="Expiradas" value={cve(c.cancelled)}>
+				<p>
+					{c.cancelledCount} reserva{c.cancelledCount === 1 ? " que nunca foi paga" : "s que nunca foram pagas"}
+				</p>
 			</Card>
 		</div>
 	);

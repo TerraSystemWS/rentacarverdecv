@@ -15,6 +15,7 @@ import PageShell from "@/app/ui/dash/PageShell";
 import { apiFetch } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
 import { BookingRow, ExternalRental } from "@/lib/api/types";
+import { displayStatus, EXPIRED_COLOR } from "@/lib/utils/bookingStatus";
 
 // Setup the localizer
 moment.locale('pt');
@@ -57,7 +58,7 @@ export default function CalendarPage() {
                 }));
             const calendarEvents = data.map((b) => ({
                 id: b.id,
-                title: `${b.vehicle_title} - ${b.customer_name} (${b.status})`,
+                title: `${b.vehicle_title} - ${b.customer_name} (${displayStatus(b)})`,
                 start: new Date(b.start_at),
                 end: new Date(b.end_at),
                 booking: b,
@@ -115,7 +116,7 @@ export default function CalendarPage() {
     // bookings/page.tsx e RevenueOverview.tsx.
     const eventPropGetter = (event: CalendarEvent) => {
         let backgroundColor = '#3b82f6'; // fallback: blue
-        switch (event.external ? 'EXTERNAL' : (event.booking.status as string)) {
+        switch (event.external ? 'EXTERNAL' : displayStatus(event.booking)) {
             case 'PENDENTE':
                 backgroundColor = '#f59e0b'; // amber
                 break;
@@ -133,6 +134,9 @@ export default function CalendarPage() {
                 break;
             case 'CANCELADA':
                 backgroundColor = '#ef4444'; // red
+                break;
+            case 'EXPIRADA':
+                backgroundColor = EXPIRED_COLOR; // cinzento: nunca foi paga
                 break;
             case 'EXTERNAL':
                 backgroundColor = '#475569'; // slate: alugado por fora

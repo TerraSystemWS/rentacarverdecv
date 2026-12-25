@@ -10,7 +10,8 @@ import {
     DollarSign,
     ArrowUpRight,
     Coins,
-    XCircle
+    XCircle,
+    TimerOff
 } from "lucide-react";
 
 type CashflowProps = {
@@ -20,6 +21,8 @@ type CashflowProps = {
     pendingIncome: number;
     cancelledIncome: number;
     cancelledCount: number;
+    cancelledPaidIncome: number;
+    cancelledPaidCount: number;
 };
 
 export default function CashflowDetails({
@@ -28,7 +31,9 @@ export default function CashflowDetails({
     monthlyIncome,
     pendingIncome,
     cancelledIncome,
-    cancelledCount
+    cancelledCount,
+    cancelledPaidIncome,
+    cancelledPaidCount
 }: CashflowProps) {
     const formatCurrency = (val: number) => {
         return new Intl.NumberFormat("pt-PT", {
@@ -39,7 +44,7 @@ export default function CashflowDetails({
     };
 
     return (
-        <div className="grid gap-4 md:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+        <div className="grid gap-4 md:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
             {/* Daily Card */}
             <div className="card-solid relative overflow-hidden p-5 md:p-6 group transition-all duration-300 hover:shadow-lg border-zinc-200 dark:border-zinc-800">
                 <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
@@ -122,7 +127,7 @@ export default function CashflowDetails({
                     </div>
                 </div>
             </div>
-            {/* Cancelled Card: reservas canceladas sem pagamento (valor que não entrou) */}
+            {/* Cancelled Card: pagas e depois canceladas */}
             <div className="card-solid relative overflow-hidden p-5 md:p-6 group transition-all duration-300 hover:shadow-lg border-zinc-200 dark:border-zinc-800 bg-red-50/30 dark:bg-red-900/5">
                 <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                     <XCircle className="w-12 h-16 md:w-16 text-red-500" />
@@ -133,13 +138,34 @@ export default function CashflowDetails({
                         Canceladas
                     </div>
                     <h3 className="text-2xl md:text-3xl font-black text-zinc-900 dark:text-zinc-50 tracking-tight">
+                        {formatCurrency(cancelledPaidIncome)}
+                    </h3>
+                    <div className="mt-4 flex items-center justify-between">
+                        <p className="text-xs md:text-sm font-medium text-zinc-500">
+                            {cancelledPaidCount === 1 ? "1 reserva paga" : `${cancelledPaidCount} reservas pagas`}
+                        </p>
+                        <XCircle className="w-4 h-4 text-red-400" />
+                    </div>
+                </div>
+            </div>
+            {/* Expired Card: nunca foram pagas (valor que não entrou) */}
+            <div className="card-solid relative overflow-hidden p-5 md:p-6 group transition-all duration-300 hover:shadow-lg border-zinc-200 dark:border-zinc-800 bg-gray-50/50 dark:bg-gray-900/5">
+                <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <TimerOff className="w-12 h-16 md:w-16 text-gray-400" />
+                </div>
+                <div className="relative z-10">
+                    <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-3 md:mb-4">
+                        <div className="w-1.5 h-1.5 rounded-full bg-gray-400"></div>
+                        Expiradas
+                    </div>
+                    <h3 className="text-2xl md:text-3xl font-black text-zinc-900 dark:text-zinc-50 tracking-tight">
                         {formatCurrency(cancelledIncome)}
                     </h3>
                     <div className="mt-4 flex items-center justify-between">
                         <p className="text-xs md:text-sm font-medium text-zinc-500">
                             {cancelledCount === 1 ? "1 reserva não paga" : `${cancelledCount} reservas não pagas`}
                         </p>
-                        <XCircle className="w-4 h-4 text-red-400" />
+                        <TimerOff className="w-4 h-4 text-gray-400" />
                     </div>
                 </div>
             </div>
