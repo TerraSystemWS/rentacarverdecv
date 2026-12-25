@@ -73,6 +73,8 @@ export default async function RootLayout({
 		<html lang={locale}>
 			<head>
 				<GoogleAnalytics />
+				{/* Aqui e não em metadata.alternates: as páginas com canonical próprio substituem-no. */}
+				<link rel="alternate" type="application/atom+xml" title="Rent a Car Verde: Novidades" href="/atom.xml" />
 			</head>
 			<body className={`antialiased ${exo.variable} ${robotoSlab.variable} ${bricolage.variable} ${figtree.variable}`}>
 				<NextIntlClientProvider>
