@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/app/auth/AuthContext";
 import { useRouter } from "next/navigation";
 import { afterLoginPath } from "@/lib/auth/afterLogin";
-import Link from "next/link";
+import Link from "@/app/ui/front/LocaleLink";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { useLocale, useTranslations } from "next-intl";
 

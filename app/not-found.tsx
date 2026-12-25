@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/app/ui/front/LocaleLink";
 import NotFoundContent from "@/app/ui/front/NotFoundContent";
 import { getTranslations } from "next-intl/server";
 

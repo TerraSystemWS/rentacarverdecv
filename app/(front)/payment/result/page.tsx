@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/app/ui/front/LocaleLink";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, XCircle, Ban, Loader2, Printer } from "lucide-react";
 import { useAuth } from "@/app/auth/AuthContext";

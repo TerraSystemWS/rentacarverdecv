@@ -5,7 +5,7 @@ import { loginUrlFor } from "@/lib/auth/afterLogin";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/app/auth/AuthContext";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/app/ui/front/LocaleLink";
 import { authFetch } from "@/app/auth/api";
 import { endpoints } from "@/lib/api/endpoints";
 import { BookingRow, Invoice, MyReview, PagedBookings } from "@/lib/api/types";

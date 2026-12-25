@@ -1,5 +1,5 @@
-// Línguas do site público. A escolha fica num cookie (mesmo URL em todas as
-// línguas); sem cookie, usa a língua do browser (Accept-Language), senão PT.
+// Línguas do site público. As páginas públicas têm um endereço por língua (ver
+// paths.ts); as outras usam o cookie, senão a língua do browser, senão PT.
 export const locales = ["pt", "en", "fr"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "pt";

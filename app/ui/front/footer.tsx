@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/app/ui/front/LocaleLink";
 import { useEffect, useState } from "react";
 import { endpoints, API_BASE_URL } from "@/lib/api/endpoints";
 import { authFetch } from "@/app/auth/api";

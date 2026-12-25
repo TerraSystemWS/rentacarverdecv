@@ -1,7 +1,10 @@
 import { ContentProvider } from "@/app/context/ContentContext";
 import ClientFrontLayout from "../ui/front/ClientFrontLayout";
 import type { Metadata, Viewport } from "next";
-import { getTranslations } from "next-intl/server";
+import { headers } from "next/headers";
+import { getLocale, getTranslations } from "next-intl/server";
+import { PATH_HEADER, SITE_URL, pageAlternates } from "@/i18n/paths";
+import LocaleCookie from "../ui/front/LocaleCookie";
 import { SERVER_API_BASE_URL, endpoints } from "@/lib/api/endpoints";
 import { themeCss } from "@/lib/theme/tokens";
 import ThemePreview from "../ui/front/v2/ThemePreview";
@@ -12,7 +15,11 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 // páginas sem título próprio mostram este tal como está (sem o template).
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations("meta");
+	// Só nas páginas com endereço por língua (o caminho vem do proxy.ts)
+	const path = (await headers()).get(PATH_HEADER);
+	const alternates = path ? pageAlternates(path, await getLocale()) : undefined;
 	return {
+		alternates,
 		title: {
 			absolute: t("defaultTitle"),
 			template: "%s | Rent a Car Verde",
@@ -36,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		openGraph: {
 			title: "Rent a Car Verde",
 			description: t("description"),
-			url: "https://www.rentacarverde.cv",
+			url: alternates?.canonical ?? SITE_URL,
 			siteName: "Rent a Car Verde",
 			images: [
 				{
@@ -79,6 +86,7 @@ export default async function FrontLayout({
 		<>
 			{/* Só variáveis --v2-* com cores #rrggbb validadas (lib/theme/tokens.ts) */}
 			{css && <style id="site-theme" dangerouslySetInnerHTML={{ __html: css }} />}
+			<LocaleCookie />
 			<ThemePreview />
 			{/* Legacy CSS assets only for frontend */}
 			<link rel="stylesheet" href="/assets/css/plugins.min.css" />

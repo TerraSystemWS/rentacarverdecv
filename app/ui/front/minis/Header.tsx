@@ -3,9 +3,10 @@
 import FSideBar from "@/app/ui/front/minis/FSidebar";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/app/ui/front/LocaleLink";
 import LanguageSwitcher from "./LanguageSwitcher";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { localizePath, splitLocale } from "@/i18n/paths";
 
 const Header = () => {
 	const router = useRouter();
@@ -18,7 +19,8 @@ const Header = () => {
 	// (carrent.min.js), que no Next.js não chega a correr; agora é estado React
 	// com as mesmas classes menuopen/menuclose do CSS do template.
 	const [isNavOpen, setIsNavOpen] = useState(false);
-	const pathname = usePathname();
+	const locale = useLocale();
+	const pathname = splitLocale(usePathname()).path;
 	const navState = isNavOpen ? "menuopen" : "menuclose";
 
 	// Fecha o menu ao mudar de página.
@@ -37,7 +39,7 @@ const Header = () => {
 	function handleSearch(e: React.FormEvent) {
 		e.preventDefault();
 		setIsPesquisaOpen(false);
-		router.push(searchQuery.trim() ? `/cars?q=${encodeURIComponent(searchQuery.trim())}` : "/cars");
+		router.push(localizePath(searchQuery.trim() ? `/cars?q=${encodeURIComponent(searchQuery.trim())}` : "/cars", locale));
 	}
 
 	return (

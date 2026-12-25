@@ -3,7 +3,8 @@ import { Settings2, Fuel } from "lucide-react";
 import DiscountRibbon from "./DiscountRibbon";
 
 import { API_BASE_URL } from "@/lib/api/endpoints";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { localizePath } from "@/i18n/paths";
 import { useVehicleTerms } from "@/lib/i18n/useVehicleTerms";
 import { useFormatPrice } from "@/lib/i18n/format";
 import { VehicleRating } from "../reviews/Stars";
@@ -16,6 +17,7 @@ const Carro: React.FC<CarroProps> = ({ car }) => {
 	const tv = useTranslations("vehicle");
 	const term = useVehicleTerms();
 	const price = useFormatPrice();
+	const href = localizePath(`/cars/${car.slug ?? car.id}`, useLocale());
 	const getImageSrc = (url: string) => {
 		if (!url) return "";
 		if (url.startsWith('/uploads')) {
@@ -30,13 +32,13 @@ const Carro: React.FC<CarroProps> = ({ car }) => {
 		<div className="vehicle-content theme-yellow vehicle-card-light h-full flex flex-col">
 			<div className="vehicle-thumbnail relative">
 				<DiscountRibbon percent={car.discountPercent} />
-				<a href={`/cars/${car.slug ?? car.id}`}>
+				<a href={href}>
 					<img src={firstImage} alt={`${car.make} ${car.model}`} className="w-full !h-48 !object-cover" />
 				</a>
 			</div>
 			<div className="vehicle-bottom-content p-4 flex-grow flex flex-col">
 				<h2 className="vehicle-title text-xl font-semibold mb-2">
-					<a href={`/cars/${car.slug ?? car.id}`}>{car.make} {car.model}</a>
+					<a href={href}>{car.make} {car.model}</a>
 				</h2>
 				<VehicleRating average={car.ratingAverage} count={car.ratingCount} className="mb-2" />
 				<div className="vehicle-meta mt-auto flex flex-col gap-3">

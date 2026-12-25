@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@/app/ui/front/LocaleLink";
 import { Post } from "@/lib/api/types";
 import { API_BASE_URL } from "@/lib/api/endpoints";
 import AdSlot from "../AdSlot";

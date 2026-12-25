@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import Link from "@/app/ui/front/LocaleLink";
 import { useTranslations } from "next-intl";
 
 export type LinkItem = { label: string; href: string };

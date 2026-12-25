@@ -1,10 +1,11 @@
+import { localizePath } from "@/i18n/paths";
 import PageHeader from "@/app/ui/front/PageHeader";
 import VehicleSingle from "@/app/ui/front/veiculos/single/singlecar";
 import { Vehicle } from "@/lib/api/types";
 import { API_BASE_URL, SERVER_API_BASE_URL } from "@/lib/api/endpoints";
 import { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 export async function generateMetadata({ params }: { params: Promise<{ carSlug: string }> }): Promise<Metadata> {
 	const { carSlug } = await params;
@@ -50,7 +51,7 @@ export default async function CarSlug({ params }: { params: Promise<{ carSlug: s
 	// sempre o slug (/cars/dacia-spring-2023). Redirect permanente (308) para
 	// consolidar o SEO num único endereço por viatura.
 	if (vehicle && vehicle.slug && carSlug !== vehicle.slug) {
-		permanentRedirect(`/cars/${vehicle.slug}`);
+		permanentRedirect(localizePath(`/cars/${vehicle.slug}`, await getLocale()));
 	}
 
 	return (

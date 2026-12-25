@@ -3,7 +3,7 @@
 import { errorMessage } from "@/lib/utils/errors";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/app/ui/front/LocaleLink";
 import { API_BASE_URL } from "@/lib/api/endpoints";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { useLocale, useTranslations } from "next-intl";

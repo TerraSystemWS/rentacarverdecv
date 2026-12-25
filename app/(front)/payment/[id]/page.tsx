@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/app/ui/front/LocaleLink";
 import { useParams, useRouter } from "next/navigation";
 import { Loader2, Lock, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/app/auth/AuthContext";

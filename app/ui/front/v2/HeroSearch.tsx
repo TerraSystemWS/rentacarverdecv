@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { dateFnsLocale, PICKER_DATE_FORMAT } from "@/lib/i18n/dateLocale";
 import { localDateString, parseLocalDate } from "@/lib/utils/cvTime";
 import { useRentalLocations } from "@/lib/api/useRentalLocations";
+import { localizePath } from "@/i18n/paths";
 import { tr } from "@/lib/i18n/translate";
 
 // Pesquisa do topo da página inicial (local + datas → /cars). Usada no topo
@@ -28,7 +29,7 @@ export default function HeroSearch() {
 		if (pickupLocation) params.set("loc", pickupLocation);
 		if (pickupDate) params.set("date", pickupDate);
 		if (returnDate) params.set("end", returnDate);
-		router.push(`/cars${params.toString() ? `?${params}` : ""}`);
+		router.push(localizePath(`/cars${params.toString() ? `?${params}` : ""}`, locale));
 	}
 
 	return (

@@ -2,7 +2,7 @@
 
 import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/app/ui/front/LocaleLink";
 import { CheckCircle2, Eye, EyeOff, Loader2, XCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { authFetch } from "@/app/auth/api";

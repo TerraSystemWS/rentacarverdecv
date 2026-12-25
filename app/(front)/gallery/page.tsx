@@ -1,11 +1,12 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import PageHeader from "@/app/ui/front/PageHeader";
 import { endpoints, API_BASE_URL } from "@/lib/api/endpoints";
 import { DestinationPlace, GalleryItem } from "@/lib/api/types";
 import { useLocale, useTranslations } from "next-intl";
+import { localizePath } from "@/i18n/paths";
 import { tr } from "@/lib/i18n/translate";
 import ImageLightbox from "@/app/ui/front/ImageLightbox";
 
@@ -18,7 +19,7 @@ function GalleryContent() {
     const t = useTranslations("gallery");
     const locale = useLocale();
     const router = useRouter();
-    const pathname = usePathname();
+    const pathname = localizePath("/gallery", locale);
     const searchParams = useSearchParams();
     const [items, setItems] = useState<GalleryItem[]>([]);
     const [loading, setLoading] = useState(true);

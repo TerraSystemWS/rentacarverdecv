@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
-import Link from "next/link";
+import Link from "@/app/ui/front/LocaleLink";
 import { useTranslations } from "next-intl";
 import { useVehicleTerms } from "@/lib/i18n/useVehicleTerms";
 import { useFormatPrice } from "@/lib/i18n/format";

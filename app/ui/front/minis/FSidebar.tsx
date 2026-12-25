@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/app/ui/front/LocaleLink";
 import { useAuth } from "@/app/auth/AuthContext";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { UserRound } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { localizePath } from "@/i18n/paths";
 import Swal from "sweetalert2";
 
 interface FSideBarProps {
@@ -15,6 +16,7 @@ interface FSideBarProps {
 
 const FSideBar = ({ isOpen, onToggleSidebar }: FSideBarProps) => {
 	const router = useRouter();
+	const locale = useLocale();
 	const t = useTranslations("sidebar");
 	const { user, isAuthenticated, isLoading, logout } = useAuth();
 
@@ -55,7 +57,7 @@ const FSideBar = ({ isOpen, onToggleSidebar }: FSideBarProps) => {
 			await logout();
 		} finally {
 			onToggleSidebar();
-			router.replace("/"); // ou "/user/login"
+			router.replace(localizePath("/", locale)); // ou "/user/login"
 		}
 	}
 

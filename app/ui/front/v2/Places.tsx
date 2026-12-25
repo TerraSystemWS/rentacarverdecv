@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/app/ui/front/LocaleLink";
 import { Clock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { API_BASE_URL, endpoints } from "@/lib/api/endpoints";

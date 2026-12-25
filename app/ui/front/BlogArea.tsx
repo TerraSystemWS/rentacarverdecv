@@ -10,7 +10,7 @@ import "swiper/css/navigation";
 import { useState, useEffect } from "react";
 import { endpoints, API_BASE_URL } from "@/lib/api/endpoints";
 import { Post as BlogPost } from "@/lib/api/types";
-import Link from "next/link";
+import Link from "@/app/ui/front/LocaleLink";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { tr } from "@/lib/i18n/translate";
 
