@@ -7,6 +7,8 @@ import { endpoints, API_BASE_URL } from "@/lib/api/endpoints";
 import { CompanyProfile } from "@/lib/api/types";
 import { useTranslations } from "next-intl";
 import PageHeader from "@/app/ui/front/PageHeader";
+import SocialLinks from "@/app/ui/front/SocialLinks";
+import { hasSocials } from "@/lib/utils/socialLinks";
 
 const Contact = () => {
 	const { content } = useContent();
@@ -105,32 +107,13 @@ const Contact = () => {
 									<p>{data.email}</p>
 								</div>
 
-								{(company?.facebookUrl || company?.twitterUrl || company?.instagramUrl || company?.whatsappUrl) && (
+								{hasSocials(company) && (
 									<div className="contact">
 										<h4>
 											<i className="fa fa-user-circle"></i> {t("social")}
 										</h4>
 										<div className="social-icon">
-											{company?.facebookUrl && (
-												<a href={company.facebookUrl} target="_blank" rel="noopener noreferrer">
-													<i className="fa fa-facebook"></i>
-												</a>
-											)}
-											{company?.twitterUrl && (
-												<a href={company.twitterUrl} target="_blank" rel="noopener noreferrer">
-													<i className="fa fa-twitter"></i>
-												</a>
-											)}
-											{company?.instagramUrl && (
-												<a href={company.instagramUrl} target="_blank" rel="noopener noreferrer">
-													<i className="fa fa-instagram"></i>
-												</a>
-											)}
-											{company?.whatsappUrl && (
-												<a href={company.whatsappUrl} target="_blank" rel="noopener noreferrer">
-													<i className="fa fa-whatsapp"></i>
-												</a>
-											)}
+											<SocialLinks company={company} />
 										</div>
 									</div>
 								)}

@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { endpoints, API_BASE_URL } from "@/lib/api/endpoints";
 import { authFetch } from "@/app/auth/api";
 import { CompanyProfile, Translations } from "@/lib/api/types";
+import SocialLinks from "@/app/ui/front/SocialLinks";
+import { hasSocials } from "@/lib/utils/socialLinks";
 import PaymentBrands from "@/app/ui/front/payment/PaymentBrands";
 import FeedbackButton from "@/app/ui/feedback/FeedbackButton";
 import { useLocale, useTranslations } from "next-intl";
@@ -244,29 +246,12 @@ const Footer = () => {
 							</div>
 							<div className="col-md-3">
 								<div className="bottom-content-right">
-									<div className="social-profile">
-										<span className="social-profole-title">{t("followUs")}</span>
-										{company?.instagramUrl && (
-											<Link href={company.instagramUrl} target="_blank" rel="noopener noreferrer">
-												<i className="fa fa-instagram"></i>
-											</Link>
-										)}
-										{company?.facebookUrl && (
-											<Link href={company.facebookUrl} target="_blank" rel="noopener noreferrer">
-												<i className="fa fa-facebook"></i>
-											</Link>
-										)}
-										{company?.twitterUrl && (
-											<Link href={company.twitterUrl} target="_blank" rel="noopener noreferrer">
-												<i className="fa fa-twitter"></i>
-											</Link>
-										)}
-										{company?.whatsappUrl && (
-											<Link href={company.whatsappUrl} target="_blank" rel="noopener noreferrer">
-												<i className="fa fa-whatsapp"></i>
-											</Link>
-										)}
-									</div>
+									{hasSocials(company) && (
+										<div className="social-profile">
+											<span className="social-profole-title">{t("followUs")}</span>
+											<SocialLinks company={company} />
+										</div>
+									)}
 								</div>
 							</div>
 						</div>

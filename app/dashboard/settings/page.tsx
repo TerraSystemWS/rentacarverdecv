@@ -11,6 +11,7 @@ import TopNav from "@/app/ui/dash/topNav";
 import PageShell from "@/app/ui/dash/PageShell";
 import AppearanceCard from "./appearance/_components/appearance-card";
 import Link from "next/link";
+import { SOCIALS, cleanSocials, socialUrl } from "@/lib/utils/socialLinks";
 
 export default function SettingsPage() {
     const { authFetch, user } = useAuth();
@@ -44,7 +45,7 @@ export default function SettingsPage() {
     const fetchCompanyProfile = async () => {
         try {
             const res = await authFetch(endpoints.companyProfile.get);
-            if (res.ok) setCompanyProfile(await res.json());
+            if (res.ok) setCompanyProfile(cleanSocials(await res.json()));
         } catch (error) {
             console.error("Error fetching company profile:", error);
         }
@@ -59,17 +60,22 @@ export default function SettingsPage() {
 
     async function handleSaveSocial() {
         if (!companyProfile) return;
+        const wrong = SOCIALS.filter(({ key }) => companyProfile[key]?.trim() && !socialUrl(key, companyProfile[key]));
+        if (wrong.length) {
+            Swal.fire({ icon: "warning", title: "Link inválido", text: `Verifique: ${wrong.map((w) => w.name).join(", ")}. Cole o endereço completo da página ou deixe o campo vazio.`, confirmButtonColor: "#3085d6" });
+            return;
+        }
         setSavingSocial(true);
         try {
             const res = await authFetch(endpoints.companyProfile.update, {
                 method: "PUT",
                 body: JSON.stringify({
-                    ...companyProfile,
+                    ...cleanSocials(companyProfile),
                     ivaRate: companyProfile.ivaRate ? Number(companyProfile.ivaRate) : undefined,
                 }),
             });
             if (!res.ok) throw new Error("Erro ao guardar redes sociais.");
-            setCompanyProfile(await res.json());
+            setCompanyProfile(cleanSocials(await res.json()));
             Swal.fire({ icon: "success", title: "Sucesso", text: "Redes sociais atualizadas.", confirmButtonColor: "#3085d6" });
         } catch (e: any) {
             Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao guardar redes sociais.", confirmButtonColor: "#3085d6" });
@@ -180,7 +186,7 @@ export default function SettingsPage() {
                             </div>
                             <div>
                                 <h3 className="text-xl font-black text-gray-900">Redes Sociais</h3>
-                                <p className="text-sm text-gray-500 font-medium">Links usados no rodapé e na página de contacto do site público — cada ícone só aparece se o link estiver preenchido.</p>
+                                <p className="text-sm text-gray-500 font-medium">Links usados no rodapé e na página de contacto do site público — cada ícone só aparece quando o link estiver preenchido. Pode deixar vazio e preencher mais tarde.</p>
                             </div>
                         </div>
 
@@ -224,7 +230,7 @@ export default function SettingsPage() {
                                             className="w-full mt-1 rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500/20"
                                             value={companyProfile.whatsappUrl ?? ""}
                                             onChange={(e) => setCompanyProfile({ ...companyProfile, whatsappUrl: e.target.value })}
-                                            placeholder="https://wa.me/238..."
+                                            placeholder="Número ou link, ex.: +238 581 09 45"
                                         />
                                     </div>
                                 </div>
