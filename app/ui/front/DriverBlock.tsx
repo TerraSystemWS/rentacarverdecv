@@ -10,7 +10,7 @@ import { endpoints, API_BASE_URL } from "@/lib/api/endpoints";
 import { Driver } from "@/lib/api/types";
 import "swiper/css";
 import "swiper/css/navigation";
-import { tr, trList } from "@/lib/i18n/translate";
+import { tr } from "@/lib/i18n/translate";
 
 const DriverBlock: React.FC = () => {
 	const t = useTranslations("drivers");

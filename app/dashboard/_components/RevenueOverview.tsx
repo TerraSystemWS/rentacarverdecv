@@ -87,7 +87,7 @@ export default function RevenueOverview({ monthlyRevenue, revenueByStatus, total
                                 <YAxis
                                     stroke="#6b7280"
                                     style={{ fontSize: '12px', fontWeight: 600 }}
-                                    tickFormatter={(value: any) => `${(value / 1000).toFixed(0)}k`}
+                                    tickFormatter={(value: number) => `${(value / 1000).toFixed(0)}k`}
                                 />
                                 <Tooltip
                                     contentStyle={{
@@ -96,8 +96,8 @@ export default function RevenueOverview({ monthlyRevenue, revenueByStatus, total
                                         borderRadius: '12px',
                                         boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
                                     }}
-                                    formatter={(value: any) => [
-                                        new Intl.NumberFormat("pt-PT", { style: "currency", currency: "CVE" }).format(value),
+                                    formatter={(value) => [
+                                        new Intl.NumberFormat("pt-PT", { style: "currency", currency: "CVE" }).format(Number(value ?? 0)),
                                         "Receita"
                                     ]}
                                 />
@@ -129,7 +129,7 @@ export default function RevenueOverview({ monthlyRevenue, revenueByStatus, total
                                     cx="50%"
                                     cy="50%"
                                     labelLine={false}
-                                    label={({ name, percent }: any) => `${name} (${(percent * 100).toFixed(0)}%)`}
+                                    label={({ name, percent }) => `${name} (${((percent ?? 0) * 100).toFixed(0)}%)`}
                                     outerRadius={100}
                                     fill="#8884d8"
                                     dataKey="value"

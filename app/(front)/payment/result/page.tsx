@@ -115,7 +115,7 @@ function Receipt({ summary, company }: { summary: PaymentSummary | null; company
 		// "receipt-print": ao imprimir só este bloco aparece (ver @media print
 		// em globals.css) — sem cabeçalho/rodapé do site nem botões.
 		<div className="receipt-print v2-card space-y-6">
-			{/* eslint-disable-next-line @next/next/no-img-element */}
+			{ }
 			<img src="/logo_b.svg" alt="Rent a Car Verde" className="receipt-logo" />
 			<div className="flex items-center gap-3 text-emerald-800">
 				<CheckCircle2 className="w-8 h-8 shrink-0" />

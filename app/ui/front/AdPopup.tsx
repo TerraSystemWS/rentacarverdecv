@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { Advertisement } from "@/lib/api/types";
 import { endpoints, API_BASE_URL } from "@/lib/api/endpoints";
 import { useLocale, useTranslations } from "next-intl";
-import { tr, trList } from "@/lib/i18n/translate";
+import { tr } from "@/lib/i18n/translate";
 
 const SESSION_KEY = "racv_popup_ad_dismissed";
 
@@ -75,7 +75,7 @@ const AdPopup: React.FC = () => {
 					<X size={18} />
 				</button>
 				<a href={ad.linkUrl || "#"} onClick={handleClick}>
-					{/* eslint-disable-next-line @next/next/no-img-element */}
+					{ }
 					<img src={imageSrc} alt={tr(ad, "title", locale)} style={{ maxWidth: "90vw", maxHeight: "85vh", borderRadius: 8, display: "block" }} />
 				</a>
 			</div>

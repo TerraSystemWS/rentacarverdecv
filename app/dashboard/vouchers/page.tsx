@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useState } from "react";
 import { Ticket, Plus, Trash2, X } from "lucide-react";
 import Swal from "sweetalert2";
@@ -60,8 +61,8 @@ export default function VouchersPage() {
 			]);
 			setVouchers(v);
 			setVehicles(cars);
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao carregar vouchers.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao carregar vouchers.", confirmButtonColor: "#3085d6" });
 		} finally {
 			setLoading(false);
 		}
@@ -86,8 +87,8 @@ export default function VouchersPage() {
 		try {
 			await apiFetch(endpoints.vouchers.delete(id), { method: "DELETE" });
 			setVouchers((prev) => prev.filter((v) => v.id !== id));
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao eliminar voucher.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao eliminar voucher.", confirmButtonColor: "#3085d6" });
 		}
 	};
 
@@ -126,8 +127,8 @@ export default function VouchersPage() {
 			setVouchers((prev) => [created, ...prev]);
 			setIsDialogOpen(false);
 			setForm(emptyForm);
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao criar voucher.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao criar voucher.", confirmButtonColor: "#3085d6" });
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -234,7 +235,7 @@ export default function VouchersPage() {
 								),
 							},
 						]}
-						rows={vouchers as any}
+						rows={vouchers}
 					/>
 				</div>
 			</PageShell>
@@ -273,7 +274,7 @@ export default function VouchersPage() {
 								<select
 									className="w-full mt-1 rounded-lg border border-zinc-200 px-3 py-2"
 									value={form.scope}
-									onChange={(e) => setForm({ ...form, scope: e.target.value as any })}
+									onChange={(e) => setForm({ ...form, scope: e.target.value as typeof form.scope })}
 								>
 									<option value="ALL">Toda a frota</option>
 									<option value="VEHICLE">Viatura específica</option>

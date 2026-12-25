@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useState } from "react";
 import { Car, Plus, Pencil, Trash2, Power, PowerOff, Archive, ArchiveRestore } from "lucide-react";
 import Swal from "sweetalert2";
@@ -34,8 +35,8 @@ export default function VehiclesPage() {
         try {
             const data = await apiFetch<Vehicle[]>(endpoints.vehicles.dashboardList);
             setVehicles(data);
-        } catch (e: any) {
-            setErr(e?.message || "Erro ao carregar veículos.");
+        } catch (e) {
+            setErr(errorMessage(e) || "Erro ao carregar veículos.");
         } finally {
             setLoading(false);
         }
@@ -49,9 +50,9 @@ export default function VehiclesPage() {
                 method: "PATCH",
                 body: JSON.stringify({ available: nextAvailable }),
             });
-        } catch (e: any) {
+        } catch (e) {
             setVehicles(prev => prev.map(v => v.id === vehicle.id ? { ...v, available: !nextAvailable } : v));
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao atualizar disponibilidade.", confirmButtonColor: "#3085d6" });
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao atualizar disponibilidade.", confirmButtonColor: "#3085d6" });
         }
     };
 
@@ -77,8 +78,8 @@ export default function VehiclesPage() {
                 body: JSON.stringify({ status: nextStatus }),
             });
             setVehicles(prev => prev.map(v => v.id === vehicle.id ? updated : v));
-        } catch (e: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao atualizar estado do veículo.", confirmButtonColor: "#3085d6" });
+        } catch (e) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao atualizar estado do veículo.", confirmButtonColor: "#3085d6" });
         }
     };
 
@@ -123,8 +124,8 @@ export default function VehiclesPage() {
                 method: "DELETE",
             });
             setVehicles(prev => prev.filter(v => v.id !== id));
-        } catch (e: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao eliminar veículo.", confirmButtonColor: "#3085d6" });
+        } catch (e) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao eliminar veículo.", confirmButtonColor: "#3085d6" });
         }
     };
 
@@ -159,9 +160,9 @@ export default function VehiclesPage() {
             }
 
             setIsDialogOpen(false);
-        } catch (e: any) {
+        } catch (e) {
             console.error("Error submitting vehicle:", e);
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao guardar veículo.", confirmButtonColor: "#3085d6" });
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao guardar veículo.", confirmButtonColor: "#3085d6" });
         } finally {
             setIsSubmitting(false);
         }
@@ -210,6 +211,9 @@ export default function VehiclesPage() {
             />
 
             <PageShell>
+                {err && (
+                    <div className="mb-6 p-4 bg-red-50 border border-red-100 text-red-600 text-sm font-semibold">{err}</div>
+                )}
                 <div className="max-w-7xl mx-auto space-y-10">
                     <div className="flex items-center justify-end">
                         <div className="relative w-full max-w-sm">

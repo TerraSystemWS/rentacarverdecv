@@ -1,11 +1,12 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useMemo, useState } from "react";
 import MonthPicker from "@/app/ui/dash/MonthPicker";
 import TopNav from "@/app/ui/dash/topNav";
 import PageShell from "@/app/ui/dash/PageShell";
 import DataTable from "@/app/ui/dash/DataTable";
-import { CalendarCheck, Loader2, Plus, Trash2, Lock, Ban, TimerOff, KeyRound, CheckCircle2, Paperclip, SearchCheck, Undo2 } from "lucide-react";
+import { Loader2, Plus, Trash2, Lock, Ban, TimerOff, KeyRound, CheckCircle2, Paperclip, SearchCheck, Undo2 } from "lucide-react";
 import Link from "next/link";
 import Swal from "sweetalert2";
 import { apiFetch } from "@/lib/api/client";
@@ -17,7 +18,7 @@ import { can } from "@/lib/auth/staffLevel";
 import { fmtDateTime, fmtMoney } from "@/lib/utils/format";
 import { displayStatus } from "@/lib/utils/bookingStatus";
 import BookingDialog from "./_components/booking-dialog";
-import BookingForm from "./_components/booking-form";
+import BookingForm, { type BookingFormData } from "./_components/booking-form";
 
 const escapeHtml = (v?: string | null) =>
 	(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -362,8 +363,8 @@ export default function BookingsPage() {
 					: activeTab === "expired" ? data.filter(b => displayStatus(b) === "EXPIRADA")
 					: data
 			);
-		} catch (e: any) {
-			setErr(e?.message || "Erro ao carregar reservas.");
+		} catch (e) {
+			setErr(errorMessage(e) || "Erro ao carregar reservas.");
 		} finally {
 			setLoading(false);
 		}
@@ -384,8 +385,8 @@ export default function BookingsPage() {
 				// picked_up_at/returned_at aparecerem de imediato na lista.
 				setRows(prev => prev.map(r => r.id === id ? updated : r));
 			}
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: "Falha ao atualizar estado: " + e.message, confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: "Falha ao atualizar estado: " + errorMessage(e), confirmButtonColor: "#3085d6" });
 		}
 	}
 
@@ -402,8 +403,8 @@ export default function BookingsPage() {
 				confirmButtonColor: "#3baa4e",
 			});
 			if (r.outcome === "PAID" || r.outcome === "FAILED") fetchBookings();
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Não foi possível consultar a SISP.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Não foi possível consultar a SISP.", confirmButtonColor: "#3085d6" });
 		}
 	}
 
@@ -464,8 +465,8 @@ export default function BookingsPage() {
 		let q: RefundQuote;
 		try {
 			q = await apiFetch<RefundQuote>(endpoints.bookings.refundQuote(b.id));
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Não foi possível preparar o cancelamento.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Não foi possível preparar o cancelamento.", confirmButtonColor: "#3085d6" });
 			return;
 		}
 		if (!q.cancellable) {
@@ -533,8 +534,8 @@ export default function BookingsPage() {
 						method: "POST",
 						body: JSON.stringify({ amount, reason: reason || null }),
 					});
-				} catch (e: any) {
-					Swal.showValidationMessage(e?.message || "Não foi possível cancelar.");
+				} catch (e) {
+					Swal.showValidationMessage(errorMessage(e) || "Não foi possível cancelar.");
 					return false;
 				}
 			},
@@ -569,12 +570,12 @@ export default function BookingsPage() {
 		try {
 			await apiFetch(endpoints.bookings.delete(id), { method: "DELETE" });
 			setRows(prev => prev.filter(r => r.id !== id));
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: "Falha ao eliminar reserva: " + e.message, confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: "Falha ao eliminar reserva: " + errorMessage(e), confirmButtonColor: "#3085d6" });
 		}
 	}
 
-	async function handleCreateBooking(bookingData: any) {
+	async function handleCreateBooking(bookingData: BookingFormData) {
 		setIsSubmitting(true);
 		try {
 			const created = await apiFetch<BookingRow>(endpoints.bookings.create, {
@@ -583,8 +584,6 @@ export default function BookingsPage() {
 			});
 			setRows(prev => [created, ...prev]);
 			setIsDialogOpen(false);
-		} catch (e: any) {
-			throw e;
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -677,7 +676,7 @@ export default function BookingsPage() {
 								{ key: "license_photo", label: "Anexo" },
 								{ key: "actions", label: "Ações" },
 							]}
-							rows={viewRows as any}
+							rows={viewRows}
 						/>
 					)}
 				</div>

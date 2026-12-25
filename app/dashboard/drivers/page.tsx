@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useState } from "react";
 import { UserSquare2, Plus, Pencil, Trash2, Archive, ArchiveRestore } from "lucide-react";
 import Swal from "sweetalert2";
@@ -11,7 +12,6 @@ import DriverForm from "./_components/driver-form";
 import { useAuth } from "@/app/auth/AuthContext";
 import { endpoints, API_BASE_URL } from "@/lib/api/endpoints";
 import { Driver } from "@/lib/api/types";
-import TranslationFields from "@/app/ui/dash/TranslationFields";
 
 export default function DriversPage() {
     const { authFetch } = useAuth();
@@ -32,15 +32,16 @@ export default function DriversPage() {
             if (!res.ok) throw new Error("Erro ao carregar motoristas.");
             const data = await res.json();
             setDrivers(data);
-        } catch (e: any) {
-            setErr(e?.message || "Erro ao carregar motoristas.");
+        } catch (e) {
+            setErr(errorMessage(e) || "Erro ao carregar motoristas.");
         } finally {
             setLoading(false);
         }
     }
 
     useEffect(() => {
-        fetchDrivers();
+        fetchDrivers(); // só ao abrir a página
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const handleOpenCreate = () => {
@@ -72,8 +73,8 @@ export default function DriversPage() {
             });
             if (!res.ok) throw new Error("Erro ao eliminar motorista.");
             setDrivers(prev => prev.filter(p => p.id !== id));
-        } catch (e: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao eliminar motorista.", confirmButtonColor: "#3085d6" });
+        } catch (e) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao eliminar motorista.", confirmButtonColor: "#3085d6" });
         }
     };
 
@@ -101,8 +102,8 @@ export default function DriversPage() {
             if (!res.ok) throw new Error("Erro ao atualizar estado.");
             const updated = await res.json();
             setDrivers(prev => prev.map(d => d.id === driver.id ? updated : d));
-        } catch (e: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao atualizar estado do motorista.", confirmButtonColor: "#3085d6" });
+        } catch (e) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao atualizar estado do motorista.", confirmButtonColor: "#3085d6" });
         }
     };
 
@@ -139,8 +140,8 @@ export default function DriversPage() {
             }
 
             setIsDialogOpen(false);
-        } catch (e: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao guardar motorista.", confirmButtonColor: "#3085d6" });
+        } catch (e) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao guardar motorista.", confirmButtonColor: "#3085d6" });
         } finally {
             setIsSubmitting(false);
         }
@@ -185,6 +186,9 @@ export default function DriversPage() {
             />
 
             <PageShell>
+                {err && (
+                    <div className="mb-6 p-4 bg-red-50 border border-red-100 text-red-600 text-sm font-semibold">{err}</div>
+                )}
                 <div className="max-w-7xl mx-auto space-y-10">
                     <DataTable
                         columns={[

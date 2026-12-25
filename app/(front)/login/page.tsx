@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/app/auth/AuthContext";
 import { useRouter } from "next/navigation";
@@ -28,11 +29,11 @@ export default function LoginPage() {
 				setSuccessMsg(t("registered"));
 			}
 		}
-	}, []);
+	}, [t]);
 
 	const roles: string[] =
-		(user as any)?.roles ??
-		(user as any)?.authorities?.map((a: any) => a.authority) ??
+		user?.roles ??
+		user?.authorities?.map((a) => a.authority) ??
 		[];
 	const isAdmin =
 		roles.includes("ROLE_ADMIN") || roles.includes("ADMIN");
@@ -61,8 +62,8 @@ export default function LoginPage() {
 		try {
 			await login(email, password, turnstileToken);
 			// O useEffect acima cuidará do redirecionamento assim que o estado mudar
-		} catch (error: any) {
-			setErr(error?.message || t("invalidLogin"));
+		} catch (error) {
+			setErr(errorMessage(error) || t("invalidLogin"));
 			// Token do Turnstile é de uso único — sem isto, uma tentativa
 			// falhada obrigava a recarregar a página para tentar de novo.
 			turnstileRef.current?.reset();

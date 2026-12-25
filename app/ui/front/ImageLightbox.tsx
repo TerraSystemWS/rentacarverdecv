@@ -119,7 +119,7 @@ export default function ImageLightbox({
 				className="relative flex flex-1 items-center justify-center overflow-hidden px-2 sm:px-16"
 				onClick={(e) => e.target === e.currentTarget && onClose()}
 			>
-				{/* eslint-disable-next-line @next/next/no-img-element */}
+				{ }
 				<img
 					key={img.src}
 					src={withWidth(img.src, 1920)}
@@ -185,7 +185,7 @@ export default function ImageLightbox({
 								aria-current={i === index}
 								className={`h-12 w-16 shrink-0 overflow-hidden rounded-md border-2 ${i === index ? "border-white" : "border-transparent opacity-60 hover:opacity-100"}`}
 							>
-								{/* eslint-disable-next-line @next/next/no-img-element */}
+								{ }
 								<img src={withWidth(im.src, 320)} alt="" className="h-full w-full object-cover" loading="lazy" />
 							</button>
 						))}

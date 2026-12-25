@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useAuth } from "@/app/auth/AuthContext";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -18,26 +19,26 @@ const FSideBar = ({ isOpen, onToggleSidebar }: FSideBarProps) => {
 	const { user, isAuthenticated, isLoading, logout } = useAuth();
 
 	const roles: string[] =
-		(user as any)?.roles ??
-		(user as any)?.authorities?.map((a: any) => a.authority) ??
+		user?.roles ??
+		user?.authorities?.map((a) => a.authority) ??
 		[];
 
 	const isAdmin = roles.includes("ROLE_ADMIN") || roles.includes("ADMIN");
 
 	const displayName =
-		(user as any)?.name ||
-		(user as any)?.fullName ||
-		(user as any)?.username ||
-		(user as any)?.email ||
+		user?.name ||
+		user?.fullName ||
+		user?.username ||
+		user?.email ||
 		t("guest");
 
 	const description = !isAuthenticated
 		? ""
-		: (user as any)?.jobTitle || (isAdmin ? t("admin") : t("customer"));
+		: user?.jobTitle || (isAdmin ? t("admin") : t("customer"));
 
 	// A BD ainda não guarda foto de perfil; se um dia vier avatarUrl usa-se,
 	// senão (ou se a imagem falhar) mostra as iniciais — ou um ícone sem sessão.
-	const avatarUrl: string | undefined = (user as any)?.avatarUrl || undefined;
+	const avatarUrl: string | undefined = user?.avatarUrl || undefined;
 	const [avatarFailed, setAvatarFailed] = useState(false);
 	const initials = isAuthenticated
 		? displayName
@@ -101,38 +102,38 @@ const FSideBar = ({ isOpen, onToggleSidebar }: FSideBarProps) => {
 								{!isAuthenticated ? (
 									<>
 										<li>
-											<a href="/login" onClick={(e) => go(e, "/login")}>
+											<Link href="/login" onClick={(e) => go(e, "/login")}>
 												<i className="fa fa-sign-in"></i> {t("signIn")}
-											</a>
+											</Link>
 										</li>
 										<li>
-											<a href="/register" onClick={(e) => go(e, "/register")}>
+											<Link href="/register" onClick={(e) => go(e, "/register")}>
 												<i className="fa fa-user-plus"></i> {t("register")}
-											</a>
+											</Link>
 										</li>
 									</>
 								) : (
 									<>
 										{isAdmin ? (
 											<li>
-												<a
+												<Link
 													href="/dashboard"
 													onClick={(e) => go(e, "/dashboard")}
 												>
 													<i className="fa fa-user-circle-o"></i> {t("dashboard")}
-												</a>
+												</Link>
 											</li>
 										) : (
 											<>
 												<li>
-													<a href="/profile" onClick={(e) => go(e, "/profile")}>
+													<Link href="/profile" onClick={(e) => go(e, "/profile")}>
 														<i className="fa fa-user-circle-o"></i> {t("profile")}
-													</a>
+													</Link>
 												</li>
 												<li>
-													<a href="/profile" onClick={(e) => go(e, "/profile")}>
+													<Link href="/profile" onClick={(e) => go(e, "/profile")}>
 														<i className="fa fa-automobile"></i> {t("bookings")}
-													</a>
+													</Link>
 												</li>
 												<li>
 													<a href="#" onClick={(e) => { e.preventDefault(); Swal.fire({ icon: "info", title: t("comingSoonTitle"), text: t("comingSoonText"), confirmButtonColor: "#3baa4e" }); }}>

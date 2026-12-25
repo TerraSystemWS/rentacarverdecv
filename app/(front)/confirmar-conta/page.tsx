@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Eye, EyeOff, Loader2, XCircle } from "lucide-react";
@@ -61,8 +62,8 @@ export default function ConfirmAccountPage() {
 				}
 				await confirm(tk);
 				setState({ kind: "done", purpose: "VERIFY" });
-			} catch (e: any) {
-				setState({ kind: "error", message: e?.message || t("error") });
+			} catch (e) {
+				setState({ kind: "error", message: errorMessage(e) || t("error") });
 			}
 		})();
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -78,8 +79,8 @@ export default function ConfirmAccountPage() {
 		try {
 			await confirm(token, password);
 			setState({ kind: "done", purpose: reset ? "RESET" : "SETUP" });
-		} catch (err: any) {
-			setFormError(err?.message || t("error"));
+		} catch (err) {
+			setFormError(errorMessage(err) || t("error"));
 		} finally {
 			setSaving(false);
 		}

@@ -12,7 +12,7 @@ import { endpoints, API_BASE_URL } from "@/lib/api/endpoints";
 import { Post as BlogPost } from "@/lib/api/types";
 import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { tr, trList } from "@/lib/i18n/translate";
+import { tr } from "@/lib/i18n/translate";
 
 export default function BlogArea() {
 	const t = useTranslations("blogArea");

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useCallback, useEffect, useState } from "react";
 import { ShieldAlert } from "lucide-react";
 import Swal from "sweetalert2";
@@ -32,8 +33,8 @@ async function run(r: StaffRequest, action: "accept" | "contest" | "vote" | "can
 	try {
 		await apiFetch(endpoints.users.staffRequestAction(r.id, action), { method: "POST", body: body ? JSON.stringify(body) : undefined });
 		return true;
-	} catch (e: any) {
-		Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Não foi possível concluir.", confirmButtonColor: "#3085d6" });
+	} catch (e) {
+		Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Não foi possível concluir.", confirmButtonColor: "#3085d6" });
 		return false;
 	}
 }

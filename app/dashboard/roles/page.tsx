@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useMemo, useState } from "react";
 import { Plus, Save, ShieldCheck, Trash2, Users } from "lucide-react";
 import Swal from "sweetalert2";
@@ -31,7 +32,7 @@ export default function RolesPage() {
 	const [err, setErr] = useState<string | null>(null);
 
 	const myRank = rankOf(user);
-	const myPerms = useMemo(() => new Set<string>((user as any)?.permissions ?? []), [user]);
+	const myPerms = useMemo(() => new Set<string>(user?.permissions ?? []), [user]);
 
 	async function load(keep?: string) {
 		try {
@@ -47,8 +48,8 @@ export default function RolesPage() {
 			setSelected(id);
 			const role = r.find((x) => x.id === id);
 			setDraft(role ? toDraft(role) : null);
-		} catch (e: any) {
-			setErr(e?.message || "Erro ao carregar os papéis.");
+		} catch (e) {
+			setErr(errorMessage(e) || "Erro ao carregar os papéis.");
 		}
 	}
 
@@ -72,7 +73,7 @@ export default function RolesPage() {
 	function toggle(code: string) {
 		if (!draft) return;
 		const next = new Set(draft.permissions);
-		next.has(code) ? next.delete(code) : next.add(code);
+		if (!next.delete(code)) next.add(code);
 		setDraft({ ...draft, permissions: next });
 	}
 
@@ -86,8 +87,8 @@ export default function RolesPage() {
 			});
 			await load(role.id);
 			Swal.fire({ icon: "success", title: "Guardado", text: "As permissões valem já para quem tem este papel.", confirmButtonColor: "#3baa4e", timer: 2500 });
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Não foi guardado", text: e?.message, confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Não foi guardado", text: errorMessage(e), confirmButtonColor: "#3085d6" });
 		} finally {
 			setSaving(false);
 		}
@@ -116,8 +117,8 @@ export default function RolesPage() {
 				body: JSON.stringify({ label: res.value.label, rank: res.value.rank, permissions: [] }),
 			});
 			await load(created.id);
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message, confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e), confirmButtonColor: "#3085d6" });
 		}
 	}
 
@@ -132,8 +133,8 @@ export default function RolesPage() {
 			await apiFetch(endpoints.dashboard.role(role.id), { method: "DELETE" });
 			setSelected(null);
 			await load(roles.find((r) => r.id !== role.id)?.id);
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Não foi apagado", text: e?.message, confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Não foi apagado", text: errorMessage(e), confirmButtonColor: "#3085d6" });
 		}
 	}
 
@@ -142,8 +143,8 @@ export default function RolesPage() {
 			await apiFetch(endpoints.dashboard.appSetting(s.key), { method: "PUT", body: JSON.stringify({ value }) });
 			await load();
 			Swal.fire({ icon: "success", title: "Guardado", confirmButtonColor: "#3baa4e", timer: 1800 });
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Não foi guardado", text: e?.message, confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Não foi guardado", text: errorMessage(e), confirmButtonColor: "#3085d6" });
 		}
 	}
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useState, useEffect } from "react";
 import { Car, User, Calendar, Clock, MapPin, UserPlus } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
@@ -9,11 +10,20 @@ import { cvToIso, isoToCv } from "@/lib/utils/cvTime";
 import { useRentalLocations } from "@/lib/api/useRentalLocations";
 import CreateClientDialog from "@/app/dashboard/users/_components/create-client-dialog";
 
+export type BookingFormData = {
+    userId: string;
+    vehicleId: number;
+    startDate: string;
+    endDate: string;
+    pickupLocationId?: number;
+    returnLocationId?: number;
+};
+
 interface BookingFormProps {
-    onSubmit: (data: any) => Promise<void>;
+    onSubmit: (data: BookingFormData) => Promise<void>;
     onCancel: () => void;
     isSubmitting: boolean;
-    initialData?: any;
+    initialData?: { userId?: string; vehicleId?: string; start_at?: string; end_at?: string; pickup_location?: string | null; return_location?: string | null };
 }
 
 export default function BookingForm({ onSubmit, onCancel, isSubmitting, initialData }: BookingFormProps) {
@@ -61,7 +71,7 @@ export default function BookingForm({ onSubmit, onCancel, isSubmitting, initialD
                 ]);
                 setVehicles(vData.filter(v => v.available && v.status === "ACTIVE"));
                 setCustomers(uData.filter(u => !u.roles?.some(r => r === "ROLE_ADMIN")));
-            } catch (err: any) {
+            } catch (err) {
                 console.error("Failed to load form options", err);
             } finally {
                 setLoadingData(false);
@@ -123,8 +133,8 @@ export default function BookingForm({ onSubmit, onCancel, isSubmitting, initialD
                 pickupLocationId: formData.pickupLocationId ? Number(formData.pickupLocationId) : undefined,
                 returnLocationId: formData.returnLocationId ? Number(formData.returnLocationId) : undefined,
             });
-        } catch (err: any) {
-            setError(err.message || "Ocorreu um erro ao processar a reserva.");
+        } catch (err) {
+            setError(errorMessage(err) || "Ocorreu um erro ao processar a reserva.");
         }
     };
 

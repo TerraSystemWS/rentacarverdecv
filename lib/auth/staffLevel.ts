@@ -4,18 +4,18 @@
 
 export type Me = { permissions?: string[]; rank?: number; level?: string; role_label?: string; roles?: string[] } | null | undefined;
 
-export function can(me: Me | any, permission: string): boolean {
+export function can(me: Me, permission: string): boolean {
 	return (me?.permissions ?? []).includes(permission);
 }
 
-export function canAny(me: Me | any, permissions: string[]): boolean {
+export function canAny(me: Me, permissions: string[]): boolean {
 	return permissions.some((p) => can(me, p));
 }
 
 /** Equipa = quem entra no painel e na app. */
-export const isStaff = (me: Me | any) => can(me, "dashboard.access");
+export const isStaff = (me: Me) => can(me, "dashboard.access");
 
-export const rankOf = (me: Me | any): number => me?.rank ?? 0;
+export const rankOf = (me: Me): number => me?.rank ?? 0;
 
 /**
  * Que permissão abre cada página do painel (a primeira que bate, por prefixo).
@@ -52,7 +52,7 @@ const PAGE_PERMISSIONS: [string, string[]][] = [
 	["/dashboard/settings", ["content.manage", "company.manage", "backup.manage"]],
 ];
 
-export function canOpen(me: Me | any, pathname: string): boolean {
+export function canOpen(me: Me, pathname: string): boolean {
 	if (!isStaff(me)) return false;
 	const rule = PAGE_PERMISSIONS.find(([p]) => pathname === p || pathname.startsWith(p + "/"));
 	return rule ? canAny(me, rule[1]) : pathname === "/dashboard";
@@ -62,11 +62,11 @@ export function canOpen(me: Me | any, pathname: string): boolean {
 type Row = { rank?: number; is_staff?: boolean };
 
 /** Desativar/reativar, apagar dados, repor palavra-passe: só contas de nível abaixo, com a permissão certa. */
-export function canManage(me: Me | any, row: Row): boolean {
+export function canManage(me: Me, row: Row): boolean {
 	return rankOf(me) > (row.rank ?? 0) && can(me, row.is_staff ? "staff.manage" : "clients.manage");
 }
 
 /** Pedido com período probatório: alguém da equipa do mesmo nível. */
-export function canRequest(me: Me | any, row: Row): boolean {
+export function canRequest(me: Me, row: Row): boolean {
 	return can(me, "staff.requests") && !!row.is_staff && rankOf(me) === (row.rank ?? 0);
 }

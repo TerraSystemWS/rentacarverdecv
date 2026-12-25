@@ -1,11 +1,14 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useState } from "react";
 import { User, Mail, Lock, ShieldCheck, Shield } from "lucide-react";
 import type { RoleRow } from "@/lib/api/types";
 
+export type UserFormData = { username: string; email: string; password: string; level: string };
+
 interface UserFormProps {
-    onSubmit: (data: any) => Promise<void>;
+    onSubmit: (data: UserFormData) => Promise<void>;
     onCancel: () => void;
     isSubmitting: boolean;
     /** Papéis que quem está a criar pode dar (GET /dashboard/roles/assignable). */
@@ -46,8 +49,8 @@ export default function UserForm({ onSubmit, onCancel, isSubmitting, levels }: U
                 password: formData.password,
                 level: formData.level,
             });
-        } catch (err: any) {
-            setError(err.message || "Ocorreu um erro ao criar o utilizador.");
+        } catch (err) {
+            setError(errorMessage(err) || "Ocorreu um erro ao criar o utilizador.");
         }
     };
 

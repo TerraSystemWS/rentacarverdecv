@@ -1,8 +1,9 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useState } from "react";
 import { can } from "@/lib/auth/staffLevel";
-import { Settings, ShieldAlert, FileText, Loader2, Save, Share2 } from "lucide-react";
+import { ShieldAlert, FileText, Loader2, Save, Share2 } from "lucide-react";
 import Swal from "sweetalert2";
 import { useAuth } from "@/app/auth/AuthContext";
 import { endpoints } from "@/lib/api/endpoints";
@@ -13,13 +14,16 @@ import AppearanceCard from "./appearance/_components/appearance-card";
 import Link from "next/link";
 import { SOCIALS, cleanSocials, socialUrl } from "@/lib/utils/socialLinks";
 
+/** content.json: aqui só se mexe em settings; o resto passa intacto. */
+type SiteContent = { settings?: { maintenanceMode: number }; [key: string]: unknown };
+
 export default function SettingsPage() {
     const { authFetch, user } = useAuth();
     // Cada secção exige a sua permissão (papéis e permissões na base de dados).
     const canContent = can(user, "content.manage");
     const canCompany = can(user, "company.manage");
     const canBackup = can(user, "backup.manage");
-    const [content, setContent] = useState<any>(null);
+    const [content, setContent] = useState<SiteContent | null>(null);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
 
@@ -77,8 +81,8 @@ export default function SettingsPage() {
             if (!res.ok) throw new Error("Erro ao guardar redes sociais.");
             setCompanyProfile(cleanSocials(await res.json()));
             Swal.fire({ icon: "success", title: "Sucesso", text: "Redes sociais atualizadas.", confirmButtonColor: "#3085d6" });
-        } catch (e: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao guardar redes sociais.", confirmButtonColor: "#3085d6" });
+        } catch (e) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao guardar redes sociais.", confirmButtonColor: "#3085d6" });
         } finally {
             setSavingSocial(false);
         }
@@ -99,7 +103,7 @@ export default function SettingsPage() {
         await saveSettings(updatedContent);
     };
 
-    const saveSettings = async (newData: any) => {
+    const saveSettings = async (newData: SiteContent) => {
         setSubmitting(true);
         try {
             const res = await authFetch(endpoints.content.update, {
@@ -158,17 +162,17 @@ export default function SettingsPage() {
                             <button
                                 onClick={handleToggleMaintenance}
                                 disabled={submitting}
-                                className={`relative inline-flex h-8 w-14 items-center rounded-full transition-colors focus:outline-none ${content.settings?.maintenanceMode === 1 ? 'bg-amber-500' : 'bg-gray-200'
+                                className={`relative inline-flex h-8 w-14 items-center rounded-full transition-colors focus:outline-none ${content?.settings?.maintenanceMode === 1 ? 'bg-amber-500' : 'bg-gray-200'
                                     }`}
                             >
                                 <span
-                                    className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${content.settings?.maintenanceMode === 1 ? 'translate-x-7' : 'translate-x-1'
+                                    className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${content?.settings?.maintenanceMode === 1 ? 'translate-x-7' : 'translate-x-1'
                                         }`}
                                 />
                             </button>
                         </div>
 
-                        {content.settings?.maintenanceMode === 1 && (
+                        {content?.settings?.maintenanceMode === 1 && (
                             <div className="p-4 bg-amber-50 border border-amber-100 rounded-2xl flex items-center gap-3 text-amber-700 text-sm font-bold animate-in fade-in slide-in-from-top-2">
                                 <ShieldAlert size={18} />
                                 Atenção: O site público está atualmente em modo de manutenção.
@@ -318,8 +322,8 @@ export default function SettingsPage() {
                                                 a.click();
                                                 window.URL.revokeObjectURL(url);
                                                 document.body.removeChild(a);
-                                            } catch (e: any) {
-                                                Swal.fire({ icon: "error", title: "Erro", text: e.message || "Erro de rede ao baixar ficheiro.", confirmButtonColor: "#3085d6" });
+                                            } catch (e) {
+                                                Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro de rede ao baixar ficheiro.", confirmButtonColor: "#3085d6" });
                                             } finally {
                                                 setSubmitting(false);
                                             }
@@ -406,8 +410,8 @@ export default function SettingsPage() {
                                                 a.click();
                                                 window.URL.revokeObjectURL(url);
                                                 document.body.removeChild(a);
-                                            } catch (e: any) {
-                                                Swal.fire({ icon: "error", title: "Erro", text: e.message || "Erro de rede ao baixar pacote.", confirmButtonColor: "#3085d6" });
+                                            } catch (e) {
+                                                Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro de rede ao baixar pacote.", confirmButtonColor: "#3085d6" });
                                             } finally {
                                                 setSubmitting(false);
                                             }

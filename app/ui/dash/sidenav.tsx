@@ -1,5 +1,6 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, useEffect, useMemo } from "react";
@@ -42,8 +43,8 @@ import {
 } from "lucide-react";
 import { useSidebar } from "@/app/context/SidebarContext";
 
-type Item = { label: string; href: string; icon: any };
-type Group = { label: string; icon: any; items: Item[] };
+type Item = { label: string; href: string; icon: LucideIcon };
+type Group = { label: string; icon: LucideIcon; items: Item[] };
 
 // Item de topo — sempre visível, nunca dentro de um grupo.
 const rootItem: Item = { label: "Painel", href: "/dashboard", icon: LayoutDashboard };

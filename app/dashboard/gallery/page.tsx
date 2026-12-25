@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Search, Trash2, Edit2, Image as ImageIcon, Calendar } from "lucide-react";
+import { Plus, Search, Trash2, Edit2, Calendar } from "lucide-react";
 import Swal from "sweetalert2";
 import { endpoints, API_BASE_URL } from "@/lib/api/endpoints";
 import { useAuth } from "@/app/auth/AuthContext";
@@ -35,7 +35,8 @@ export default function GalleryPage() {
     };
 
     useEffect(() => {
-        fetchItems();
+        fetchItems(); // só ao abrir a página
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const handleCreate = () => {

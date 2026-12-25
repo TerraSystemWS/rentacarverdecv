@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Search, Trash2, Edit2, Megaphone, CheckCircle2, XCircle, Archive, ArchiveRestore } from "lucide-react";
+import { Plus, Search, Trash2, Edit2, CheckCircle2, XCircle, Archive, ArchiveRestore } from "lucide-react";
 import Swal from "sweetalert2";
 import { endpoints, API_BASE_URL } from "@/lib/api/endpoints";
 import { useAuth } from "@/app/auth/AuthContext";
@@ -34,7 +34,8 @@ export default function AdsPage() {
     };
 
     useEffect(() => {
-        fetchAds();
+        fetchAds(); // só ao abrir a página
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const handleCreate = () => {

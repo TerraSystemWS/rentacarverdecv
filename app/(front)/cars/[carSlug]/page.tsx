@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ carSlug: 
 				images: vehicle.images?.[0] ? [{ url: `${API_BASE_URL}${vehicle.images[0].url}` }] : []
 			}
 		};
-	} catch (e) {
+	} catch {
 		return { title: t("vehicle") };
 	}
 }

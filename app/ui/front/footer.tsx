@@ -11,7 +11,7 @@ import { hasSocials } from "@/lib/utils/socialLinks";
 import PaymentBrands from "@/app/ui/front/payment/PaymentBrands";
 import FeedbackButton from "@/app/ui/feedback/FeedbackButton";
 import { useLocale, useTranslations } from "next-intl";
-import { tr, trList } from "@/lib/i18n/translate";
+import { tr } from "@/lib/i18n/translate";
 
 interface GalleryItem {
 	id: number;

@@ -1,8 +1,9 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useState } from "react";
 import { Calendar as BigCalendar, momentLocalizer, Views, View } from "react-big-calendar";
-import withDragAndDrop from "react-big-calendar/lib/addons/dragAndDrop";
+import withDragAndDrop, { type EventInteractionArgs } from "react-big-calendar/lib/addons/dragAndDrop";
 import moment from "moment";
 import "moment/locale/pt"; // Ensure moment speaks Portuguese
 import "react-big-calendar/lib/css/react-big-calendar.css";
@@ -20,7 +21,7 @@ import { displayStatus, EXPIRED_COLOR } from "@/lib/utils/bookingStatus";
 // Setup the localizer
 moment.locale('pt');
 const localizer = momentLocalizer(moment);
-const DnDCalendar = withDragAndDrop(BigCalendar);
+const DnDCalendar = withDragAndDrop<CalendarEvent>(BigCalendar);
 
 interface CalendarEvent {
     id: number;
@@ -65,7 +66,7 @@ export default function CalendarPage() {
                 resourceId: b.vehicle_id,
             }));
             setEvents([...calendarEvents, ...externalEvents]);
-        } catch (e: any) {
+        } catch (e) {
             console.error("Failed to load bookings for calendar", e);
         } finally {
             setLoading(false);
@@ -76,8 +77,10 @@ export default function CalendarPage() {
         fetchBookings();
     }, []);
 
-    const handleEventDrop = async ({ event, start, end }: any) => {
-        const targetEvent = event as CalendarEvent;
+    const handleEventDrop = async ({ event, ...times }: EventInteractionArgs<CalendarEvent>) => {
+        const start = new Date(times.start);
+        const end = new Date(times.end);
+        const targetEvent = event;
         const updatedEvents = events.map(ev =>
             ev.id === targetEvent.id ? { ...ev, start, end } : ev
         );
@@ -99,15 +102,15 @@ export default function CalendarPage() {
             // Re-fetch to normalize formatting and ensure total_price recalculation propagates 
             // if we needed to display it, but optimistic update is usually fine.
             fetchBookings();
-        } catch (error: any) {
+        } catch (error) {
             console.error("Failed to update booking dates", error);
             // Revert changes on fail
             fetchBookings();
-            Swal.fire({ icon: "error", title: "Erro", text: error?.message || "Erro ao tentar atualizar as datas da reserva.", confirmButtonColor: "#3085d6" });
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(error) || "Erro ao tentar atualizar as datas da reserva.", confirmButtonColor: "#3085d6" });
         }
     };
 
-    const handleEventResize = async ({ event, start, end }: any) => {
+    const handleEventResize = async ({ event, start, end }: EventInteractionArgs<CalendarEvent>) => {
         // Equivalent to drop for now, updates dates.
         handleEventDrop({ event, start, end });
     };
@@ -177,9 +180,9 @@ export default function CalendarPage() {
                             date={currentDate}
                             onNavigate={(date) => setCurrentDate(date)}
                             views={[Views.MONTH, Views.WEEK, Views.DAY]}
-                            eventPropGetter={eventPropGetter as any}
-                            draggableAccessor={draggableAccessor as any}
-                            resizableAccessor={draggableAccessor as any}
+                            eventPropGetter={eventPropGetter}
+                            draggableAccessor={draggableAccessor}
+                            resizableAccessor={draggableAccessor}
                             messages={{
                                 next: "Seguinte",
                                 previous: "Anterior",

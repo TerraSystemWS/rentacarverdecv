@@ -11,7 +11,7 @@ export default function CvPhoto({ photo, alt, eager = false }: { photo: CvPhotoK
 	if (src) {
 		return (
 			<div className="v2-photo">
-				{/* eslint-disable-next-line @next/next/no-img-element */}
+				{ }
 				<img src={src} alt={alt} loading={eager ? "eager" : "lazy"} />
 			</div>
 		);

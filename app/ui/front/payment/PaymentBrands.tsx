@@ -16,7 +16,7 @@ export default function PaymentBrands({ onLight = false, className = "" }: { onL
 	return (
 		<div className={`payment-brands${onLight ? " payment-brands--on-light" : ""} ${className}`}>
 			{BRANDS.map((b) => (
-				// eslint-disable-next-line @next/next/no-img-element
+				 
 				<img key={b.alt} src={b.src} alt={b.alt} className={b.wide ? "payment-brand-wide" : undefined} />
 			))}
 		</div>

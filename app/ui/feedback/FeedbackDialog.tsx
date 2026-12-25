@@ -184,7 +184,7 @@ export default function FeedbackDialog({ source, onClose }: { source: FeedbackSo
 							<span className="mb-1.5 block text-sm font-semibold">{t("screenshotLabel")}</span>
 							{preview ? (
 								<div className="flex items-center gap-3">
-									{/* eslint-disable-next-line @next/next/no-img-element */}
+									{ }
 									<img src={preview} alt="" className="h-16 w-24 rounded-md border border-slate-200 object-cover" />
 									<button type="button" onClick={() => pickScreenshot(null)} className="hover:underline" style={BTN_DANGER}>{t("screenshotRemove")}</button>
 								</div>

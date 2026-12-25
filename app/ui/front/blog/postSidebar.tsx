@@ -6,7 +6,7 @@ import { Post } from "@/lib/api/types";
 import { API_BASE_URL } from "@/lib/api/endpoints";
 import AdSlot from "../AdSlot";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { tr, trList } from "@/lib/i18n/translate";
+import { tr } from "@/lib/i18n/translate";
 
 interface BlogSidebarProps {
 	recentPosts: Post[];

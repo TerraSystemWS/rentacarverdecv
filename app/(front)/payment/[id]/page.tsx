@@ -57,7 +57,7 @@ export default function PaymentPage() {
 			.then((data: PaymentSummary) => setSummary(data))
 			.catch((err) => setError(err.message))
 			.finally(() => setLoading(false));
-	}, [isAuthenticated, bookingId]);
+	}, [isAuthenticated, bookingId, t]);
 
 	useEffect(() => {
 		if (gateway && formRef.current) formRef.current.submit();

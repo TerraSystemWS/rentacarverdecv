@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarX2, Plus, Pencil, X, Ban, Flag } from "lucide-react";
 import Swal from "sweetalert2";
@@ -87,8 +88,8 @@ export default function ExternalRentalsPage() {
 			]);
 			setRows(list);
 			setVehicles(cars);
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao carregar os alugueres por fora.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao carregar os alugueres por fora.", confirmButtonColor: "#3085d6" });
 		} finally {
 			setLoading(false);
 		}
@@ -161,9 +162,9 @@ export default function ExternalRentalsPage() {
 			setForm(null);
 			await load();
 			Swal.fire({ icon: "success", title: "Guardado", text: "O carro fica bloqueado nessas datas no site, no painel e na app.", timer: 2200, showConfirmButton: false });
-		} catch (e: any) {
+		} catch (e) {
 			// 409: reserva do sistema (ou outro aluguer por fora) nas mesmas datas.
-			const msg: string = e?.message || "Erro ao guardar.";
+			const msg: string = errorMessage(e) || "Erro ao guardar.";
 			const isBooking = /reserva n\.º/i.test(msg);
 			const res = await Swal.fire({
 				icon: "error",
@@ -198,8 +199,8 @@ export default function ExternalRentalsPage() {
 		try {
 			await apiFetch(kind === "end" ? endpoints.externalRentals.end(r.id) : endpoints.externalRentals.cancel(r.id), { method: "POST" });
 			await load();
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro.", confirmButtonColor: "#3085d6" });
 		}
 	}
 
@@ -326,7 +327,7 @@ export default function ExternalRentalsPage() {
 										]
 									: []),
 							]}
-							rows={rows as any}
+							rows={rows}
 						/>
 					)}
 				</div>

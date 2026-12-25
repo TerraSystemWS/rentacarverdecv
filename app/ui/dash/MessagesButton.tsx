@@ -28,7 +28,6 @@ export default function MessagesButton() {
 		loadCount();
 		const interval = setInterval(loadCount, 30000);
 		return () => clearInterval(interval);
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [pathname]);
 
 	return (

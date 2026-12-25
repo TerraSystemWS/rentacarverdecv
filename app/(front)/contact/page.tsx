@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useState, useEffect } from "react";
 import { useContent } from "@/app/context/ContentContext";
 import { authFetch } from "@/app/auth/api";
@@ -46,9 +47,9 @@ const Contact = () => {
 			}
 			setStatus("sent");
 			setForm({ name: "", email: "", subject: "", message: "" });
-		} catch (err: any) {
+		} catch (err) {
 			setStatus("error");
-			setErrorMsg(err?.message || t("sendError"));
+			setErrorMsg(errorMessage(err) || t("sendError"));
 		}
 	}
 

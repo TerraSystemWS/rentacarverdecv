@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MapPinned, Plus, Pencil, Trash2, Eye, EyeOff } from "lucide-react";
@@ -34,8 +35,8 @@ export default function DestinationPlacesPage() {
             const res = await authFetch(endpoints.destinationPlaces.dashboard);
             if (!res.ok) throw new Error("Erro ao carregar os destinos.");
             setLocations(await res.json());
-        } catch (e: any) {
-            setErr(e?.message || "Erro ao carregar os destinos.");
+        } catch (e) {
+            setErr(errorMessage(e) || "Erro ao carregar os destinos.");
         } finally {
             setLoading(false);
         }
@@ -46,7 +47,7 @@ export default function DestinationPlacesPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    async function errorMessage(res: Response, fallback: string) {
+    async function responseError(res: Response, fallback: string) {
         const body = await res.json().catch(() => null);
         return body?.message || fallback;
     }
@@ -56,7 +57,7 @@ export default function DestinationPlacesPage() {
             method: id ? "PUT" : "POST",
             body: JSON.stringify(data),
         });
-        if (!res.ok) throw new Error(await errorMessage(res, "Erro ao guardar o local."));
+        if (!res.ok) throw new Error(await responseError(res, "Erro ao guardar o local."));
         const saved: DestinationPlace = await res.json();
         setLocations((prev) => {
             const next = id ? prev.map((l) => (l.id === saved.id ? saved : l)) : [...prev, saved];
@@ -70,8 +71,8 @@ export default function DestinationPlacesPage() {
         try {
             await save(editing?.id ?? null, data);
             setIsDialogOpen(false);
-        } catch (e: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message, confirmButtonColor: "#3085d6" });
+        } catch (e) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e), confirmButtonColor: "#3085d6" });
         } finally {
             setIsSubmitting(false);
         }
@@ -80,8 +81,8 @@ export default function DestinationPlacesPage() {
     const handleToggleActive = async (loc: DestinationPlace) => {
         try {
             await save(loc.id, { name: loc.name, travelTime: loc.travelTime ?? "", sortOrder: loc.sortOrder, active: !loc.active });
-        } catch (e: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message, confirmButtonColor: "#3085d6" });
+        } catch (e) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e), confirmButtonColor: "#3085d6" });
         }
     };
 
@@ -99,14 +100,12 @@ export default function DestinationPlacesPage() {
         if (!result.isConfirmed) return;
         try {
             const res = await authFetch(endpoints.destinationPlaces.delete(loc.id), { method: "DELETE" });
-            if (!res.ok) throw new Error(await errorMessage(res, "Erro ao eliminar o local."));
+            if (!res.ok) throw new Error(await responseError(res, "Erro ao eliminar o local."));
             setLocations((prev) => prev.filter((l) => l.id !== loc.id));
-        } catch (e: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message, confirmButtonColor: "#3085d6" });
+        } catch (e) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e), confirmButtonColor: "#3085d6" });
         }
     };
-
-    const activeCount = locations.filter((l) => l.active).length;
 
     return (
         <div>

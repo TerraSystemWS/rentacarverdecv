@@ -2,6 +2,7 @@
 
 import { Swiper, SwiperSlide } from "swiper/react";
 import { useState } from "react";
+import type { Swiper as SwiperInstance } from "swiper";
 // import SwiperCore, { Navigation, Pagination, Zoom } from "swiper";
 import { FreeMode, Navigation, Thumbs } from "swiper/modules";
 import "swiper/css";
@@ -24,7 +25,7 @@ interface VehicleGalleryProps {
 // SwiperCore.use([Navigation, Pagination, Zoom]);
 
 const VehicleGallery: React.FC<VehicleGalleryProps> = ({ images }) => {
-	const [thumbsSwiper, setThumbsSwiper] = useState(null);
+	const [thumbsSwiper, setThumbsSwiper] = useState<SwiperInstance | null>(null);
 	// Imagem aberta em grande (com lupa e setas); null = fechada.
 	const [open, setOpen] = useState<number | null>(null);
 	const t = useTranslations("lightbox");
@@ -58,7 +59,6 @@ const VehicleGallery: React.FC<VehicleGalleryProps> = ({ images }) => {
 			</Swiper>
 
 			<Swiper
-				// @ts-ignore
 				onSwiper={setThumbsSwiper}
 				loop={true}
 				spaceBetween={10}

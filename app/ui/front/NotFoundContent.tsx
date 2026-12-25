@@ -6,7 +6,7 @@ export default function NotFoundContent() {
 	return (
 		<section className="nf-page">
 			<div className="nf-inner">
-				{/* eslint-disable-next-line @next/next/no-img-element */}
+				{ }
 				<img src="/assets/images/404-verde.png" alt={t("alt")} className="nf-illustration" width={534} height={337} />
 				<h1 className="nf-title">{t("title")}</h1>
 				<p className="nf-text">{t("text")}</p>

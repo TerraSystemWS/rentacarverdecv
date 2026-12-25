@@ -5,13 +5,14 @@ export type Column<T> = {
 	render?: (row: T) => React.ReactNode;
 };
 
-export default function DataTable<T extends Record<string, any>>({
+export default function DataTable<T extends object>({
 	columns,
 	rows,
-	emptyText = "Sem dados encontrados.",
+	emptyText,
 }: {
 	columns: Column<T>[];
 	rows: T[];
+	/** Texto da tabela vazia (sem ele, a página mostra o seu). */
 	emptyText?: string;
 }) {
 	return (
@@ -41,11 +42,16 @@ export default function DataTable<T extends Record<string, any>>({
 										key={col.key as string}
 										className="px-4 md:px-6 py-5 md:py-6 text-sm md:text-base font-semibold text-zinc-600 dark:text-zinc-300"
 									>
-										{col.render ? col.render(row) : (row[col.key] as React.ReactNode)}
+										{col.render ? col.render(row) : (row as Record<string, React.ReactNode>)[col.key]}
 									</td>
 								))}
 							</tr>
 						))}
+						{rows.length === 0 && emptyText && (
+							<tr>
+								<td colSpan={columns.length} className="px-4 md:px-6 py-8 text-center text-sm text-zinc-500">{emptyText}</td>
+							</tr>
+						)}
 					</tbody>
 				</table>
 			</div>

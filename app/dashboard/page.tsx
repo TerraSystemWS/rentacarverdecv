@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -111,14 +112,16 @@ export default function DashboardHome() {
 
 				const json = (await res.json()) as DashboardSummary;
 				if (!cancelled) setData(json);
-			} catch (e: any) {
-				if (!cancelled) setErr(e?.message || "Erro ao carregar resumo.");
+			} catch (e) {
+				if (!cancelled) setErr(errorMessage(e) || "Erro ao carregar resumo.");
 			}
 		})();
 
 		return () => {
 			cancelled = true;
 		};
+		// authFetch vem do contexto; pô-lo aqui repetia os pedidos sem necessidade.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [isLoading, isAuthenticated, router]);
 
 	return (

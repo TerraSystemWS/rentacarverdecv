@@ -54,7 +54,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 			setIsLoading(true);
 			try {
 				await loadMe();
-			} catch (e) {
+			} catch {
 				console.log("Sessão expirada ou sem token.");
 			} finally {
 				if (isMounted) setIsLoading(false);
@@ -79,7 +79,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 		};
 	}, []);
 	// Equipa (permissão "dashboard.access") entra no painel; clientes vão para o site.
-	function isAdmin(me: any) {
+	function isAdmin(me: Me) {
 		return isStaff(me);
 	}
 
@@ -138,6 +138,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 			refresh,
 			authFetch,
 		}),
+		// As funções só mudam com o estado acima; pô-las aqui refazia o contexto em cada render.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[user, isAuthenticated, isLoading],
 	);
 

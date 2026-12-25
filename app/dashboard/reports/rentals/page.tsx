@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useMemo, useState } from "react";
 import { BarChart3, FileSpreadsheet, Printer } from "lucide-react";
 import Swal from "sweetalert2";
@@ -90,8 +91,8 @@ export default function RentalReportPage() {
 				a.remove();
 				setTimeout(() => URL.revokeObjectURL(url), 5000);
 			}
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao gerar o ficheiro.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao gerar o ficheiro.", confirmButtonColor: "#3085d6" });
 		} finally {
 			setDownloading("");
 		}
@@ -237,7 +238,7 @@ export default function RentalReportPage() {
 											},
 											{ key: "value", label: "Valor", render: (m: RentalReportMonth) => (<div><div className="font-bold">{money(m.totalValue)}</div>{m.externalValue > 0 && <div className="text-xs text-zinc-500">{money(m.externalValue)} por fora</div>}</div>) },
 										]}
-										rows={report.byMonth as any}
+										rows={report.byMonth}
 									/>
 								</section>
 							)}
@@ -263,7 +264,7 @@ export default function RentalReportPage() {
 										},
 										{ key: "value", label: "Valor", render: (s: RentalReportVehicle) => (<div><div className="font-bold">{money(s.totalValue)}</div>{s.externalValue > 0 && <div className="text-xs text-zinc-500">{money(s.externalValue)} por fora</div>}</div>) },
 									]}
-									rows={report.perVehicle as any}
+									rows={report.perVehicle}
 								/>
 							</section>
 
@@ -291,7 +292,7 @@ export default function RentalReportPage() {
 										{ key: "value", label: "Valor", render: (r: RentalReportRow) => (<div><div>{money(r.valueInPeriod)}</div>{r.value != null && r.value !== r.valueInPeriod && <div className="text-xs text-zinc-500">de {money(r.value)}</div>}</div>) },
 										{ key: "status", label: "Estado", render: (r: RentalReportRow) => <span className="text-xs font-bold text-zinc-600">{r.status}</span> },
 									]}
-									rows={report.rows as any}
+									rows={report.rows}
 								/>
 							</section>
 						</>

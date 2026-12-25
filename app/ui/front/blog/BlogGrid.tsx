@@ -26,7 +26,7 @@ export type AuthorInfo =
 
 import { Post } from "@/lib/api/types";
 import { API_BASE_URL } from "@/lib/api/endpoints";
-import { tr, trList } from "@/lib/i18n/translate";
+import { tr } from "@/lib/i18n/translate";
 
 interface BlogPostProps {
 	post: Post;

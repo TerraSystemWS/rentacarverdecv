@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useState } from "react";
 import { Upload, Trash2, Search, Images, Copy } from "lucide-react";
 import Swal from "sweetalert2";
@@ -50,8 +51,8 @@ export default function MediaLibraryPage() {
             if (!res.ok) throw new Error("Erro ao enviar ficheiro.");
             const created = await res.json();
             setAssets((prev) => [created, ...prev]);
-        } catch (error: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: error?.message || "Erro ao enviar ficheiro.", confirmButtonColor: "#3085d6" });
+        } catch (error) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(error) || "Erro ao enviar ficheiro.", confirmButtonColor: "#3085d6" });
         } finally {
             setUploading(false);
             e.target.value = "";
@@ -86,8 +87,8 @@ export default function MediaLibraryPage() {
             }
             if (!res.ok) throw new Error("Erro ao apagar ficheiro.");
             setAssets((prev) => prev.filter((a) => a.id !== asset.id));
-        } catch (error: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: error?.message || "Erro ao apagar ficheiro.", confirmButtonColor: "#3085d6" });
+        } catch (error) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(error) || "Erro ao apagar ficheiro.", confirmButtonColor: "#3085d6" });
         }
     };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useMemo, useState } from "react";
 import { COUNTRIES, DEFAULT_COUNTRY_CODE, countryName } from "@/lib/countries";
 
@@ -61,8 +62,8 @@ export default function ClientForm({ onSubmit, onCancel, isSubmitting }: ClientF
         DATE_FIELDS.forEach((f) => { if (!payload[f]) payload[f] = null; });
         try {
             await onSubmit(payload);
-        } catch (err: any) {
-            setError(err?.message || "Não foi possível criar o cliente.");
+        } catch (err) {
+            setError(errorMessage(err) || "Não foi possível criar o cliente.");
         }
     };
 

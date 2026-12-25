@@ -11,12 +11,21 @@ export type Me = {
 	email?: string;
 	enabled?: boolean;
 	roles?: string[];
+	authorities?: { authority: string }[];
+	permissions?: string[];
+	rank?: number;
+	level?: string;
+	role_label?: string;
+	name?: string;
+	fullName?: string;
+	jobTitle?: string;
+	avatarUrl?: string;
 };
 
 export type ApiError = {
 	status: number;
 	message: string;
-	details?: any;
+	details?: unknown;
 };
 
 import { API_BASE_URL } from "@/lib/api/endpoints";
@@ -72,7 +81,7 @@ async function parseOrThrow<T>(res: Response): Promise<T> {
 		return (await res.text()) as unknown as T;
 	}
 
-	let details: any = null;
+	let details: { message?: string; error?: string } | string | null = null;
 	try {
 		details = await res.json();
 	} catch {

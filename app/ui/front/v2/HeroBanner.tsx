@@ -62,7 +62,7 @@ export default function HeroBanner({ ads }: { ads: Advertisement[] }) {
 						const slide = (
 							<div className="hb-slide v2-herobanner__slide">
 								<div className="hb-backdrop" style={{ backgroundImage: `url("${image}")` }} aria-hidden="true" />
-								{/* eslint-disable-next-line @next/next/no-img-element */}
+								{ }
 								<img className="hb-image" src={image} alt={title(ad)} loading={i === 0 ? "eager" : "lazy"} />
 							</div>
 						);

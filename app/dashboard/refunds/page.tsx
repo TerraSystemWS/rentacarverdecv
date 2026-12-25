@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Swal from "sweetalert2";
@@ -50,8 +51,8 @@ export default function RefundsPage() {
 		setErr(null);
 		try {
 			setRows(await apiFetch<Refund[]>(endpoints.refunds.list(t)));
-		} catch (e: any) {
-			setErr(e?.message || "Erro ao carregar os reembolsos.");
+		} catch (e) {
+			setErr(errorMessage(e) || "Erro ao carregar os reembolsos.");
 		} finally {
 			setLoading(false);
 		}
@@ -76,8 +77,8 @@ export default function RefundsPage() {
 			const res = await authFetch(endpoints.invoices.pdf(invoiceId));
 			if (!res.ok) throw new Error("Não foi possível abrir o documento.");
 			window.open(URL.createObjectURL(await res.blob()), "_blank");
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao abrir o documento.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao abrir o documento.", confirmButtonColor: "#3085d6" });
 		}
 	}
 
@@ -116,8 +117,8 @@ export default function RefundsPage() {
 						method: "POST",
 						body: JSON.stringify({ reference, refundedAt: date ? new Date(date).toISOString() : null }),
 					});
-				} catch (e: any) {
-					Swal.showValidationMessage(e?.message || "Não foi possível registar o estorno.");
+				} catch (e) {
+					Swal.showValidationMessage(errorMessage(e) || "Não foi possível registar o estorno.");
 					return false;
 				}
 			},
@@ -295,7 +296,7 @@ export default function RefundsPage() {
 								{ key: "docs", label: "Documentos" },
 								...(tab === "PENDING" ? [{ key: "actions", label: "Ações" }] : []),
 							]}
-							rows={viewRows as any}
+							rows={viewRows}
 						/>
 					)}
 				</div>

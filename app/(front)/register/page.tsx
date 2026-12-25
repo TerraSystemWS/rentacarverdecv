@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -68,8 +69,8 @@ export default function RegisterPage() {
 
             // Sucesso! Redireciona para o login
             router.push("/login?registered=true");
-        } catch (error: any) {
-            setErr(error?.message || t("registerError"));
+        } catch (error) {
+            setErr(errorMessage(error) || t("registerError"));
             // Token do Turnstile é de uso único — sem isto, uma tentativa
             // falhada obrigava a recarregar a página para tentar de novo.
             turnstileRef.current?.reset();

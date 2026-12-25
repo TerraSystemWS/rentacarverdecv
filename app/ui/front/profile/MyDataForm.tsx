@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useState } from "react";
 import { authFetch } from "@/app/auth/api";
 import { endpoints } from "@/lib/api/endpoints";
@@ -126,8 +127,8 @@ export default function MyDataForm() {
 			}
 			setLicensePhotoPreview(URL.createObjectURL(file));
 			setHasLicensePhoto(true);
-		} catch (err: any) {
-			setLicensePhotoError(err.message || t("photo.uploadError"));
+		} catch (err) {
+			setLicensePhotoError(errorMessage(err) || t("photo.uploadError"));
 		} finally {
 			setLicensePhotoBusy(false);
 		}

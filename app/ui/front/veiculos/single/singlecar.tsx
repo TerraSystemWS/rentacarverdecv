@@ -1,7 +1,7 @@
 "use client";
 
+import Link from "next/link";
 import React, { useState, useEffect } from "react";
-import Swal from 'sweetalert2';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import { useLocale, useTranslations } from "next-intl";
@@ -244,7 +244,7 @@ const VehicleSingle: React.FC<VehicleSingleProps> = ({ vehicle }) => {
 						type: 'error',
 						text: t.rich("errors.profileIncomplete", {
 							message: errorData.message,
-							link: (chunks) => <a href="/profile?tab=dados" className="font-bold underline">{chunks}</a>,
+							link: (chunks) => <Link href="/profile?tab=dados" className="font-bold underline">{chunks}</Link>,
 						}),
 					});
 				} else if (errorData.code === "EMAIL_NOT_VERIFIED") {
@@ -252,7 +252,7 @@ const VehicleSingle: React.FC<VehicleSingleProps> = ({ vehicle }) => {
 						type: 'error',
 						text: t.rich("errors.emailNotVerified", {
 							message: errorData.message,
-							link: (chunks) => <a href="/profile" className="font-bold underline">{chunks}</a>,
+							link: (chunks) => <Link href="/profile" className="font-bold underline">{chunks}</Link>,
 						}),
 					});
 				} else if (errorData.code === "PENDING_BOOKING_EXISTS" && errorData.bookingId) {
@@ -369,7 +369,7 @@ const VehicleSingle: React.FC<VehicleSingleProps> = ({ vehicle }) => {
 										{!isAuthenticated && (
 											<div className="p-4 mb-6 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-sm">
 												<i className="fa fa-info-circle mr-2"></i>
-												{t.rich("loginRequired", { strong: (chunks) => <a href="/login"><strong>{chunks}</strong></a> })}
+												{t.rich("loginRequired", { strong: (chunks) => <Link href="/login"><strong>{chunks}</strong></Link> })}
 											</div>
 										)}
 

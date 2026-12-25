@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useState } from "react";
 import { Handshake, Plus, Pencil, Trash2, Globe, Archive, ArchiveRestore } from "lucide-react";
 import Swal from "sweetalert2";
@@ -31,15 +32,16 @@ export default function PartnersPage() {
             if (!res.ok) throw new Error("Erro ao carregar parceiros.");
             const data = await res.json();
             setPartners(data);
-        } catch (e: any) {
-            setErr(e?.message || "Erro ao carregar parceiros.");
+        } catch (e) {
+            setErr(errorMessage(e) || "Erro ao carregar parceiros.");
         } finally {
             setLoading(false);
         }
     }
 
     useEffect(() => {
-        fetchPartners();
+        fetchPartners(); // só ao abrir a página
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const handleOpenCreate = () => {
@@ -71,8 +73,8 @@ export default function PartnersPage() {
             });
             if (!res.ok) throw new Error("Erro ao eliminar parceiro.");
             setPartners(prev => prev.filter(p => p.id !== id));
-        } catch (e: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao eliminar parceiro.", confirmButtonColor: "#3085d6" });
+        } catch (e) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao eliminar parceiro.", confirmButtonColor: "#3085d6" });
         }
     };
 
@@ -100,8 +102,8 @@ export default function PartnersPage() {
             if (!res.ok) throw new Error("Erro ao atualizar estado.");
             const updated = await res.json();
             setPartners(prev => prev.map(p => p.id === partner.id ? updated : p));
-        } catch (e: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao atualizar estado do parceiro.", confirmButtonColor: "#3085d6" });
+        } catch (e) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao atualizar estado do parceiro.", confirmButtonColor: "#3085d6" });
         }
     };
 
@@ -134,8 +136,8 @@ export default function PartnersPage() {
             }
 
             setIsDialogOpen(false);
-        } catch (e: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao guardar parceiro.", confirmButtonColor: "#3085d6" });
+        } catch (e) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao guardar parceiro.", confirmButtonColor: "#3085d6" });
         } finally {
             setIsSubmitting(false);
         }
@@ -180,6 +182,9 @@ export default function PartnersPage() {
             />
 
             <PageShell>
+                {err && (
+                    <div className="mb-6 p-4 bg-red-50 border border-red-100 text-red-600 text-sm font-semibold">{err}</div>
+                )}
                 <div className="max-w-7xl mx-auto space-y-10">
                     <DataTable
                         columns={[

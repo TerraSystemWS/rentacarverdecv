@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { loginUrlFor } from "@/lib/auth/afterLogin";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/app/auth/AuthContext";
@@ -144,8 +145,8 @@ export default function ProfilePage() {
                 if (invoicesRes.ok) {
                     setInvoices(await invoicesRes.json());
                 }
-            } catch (e: any) {
-                setErr(e.message);
+            } catch (e) {
+                setErr(errorMessage(e));
             } finally {
                 setFetchLoading(false);
             }
@@ -153,7 +154,7 @@ export default function ProfilePage() {
 
         fetchMyBookings();
         fetchHistory(0);
-    }, [isAuthenticated, fetchHistory]);
+    }, [isAuthenticated, fetchHistory, t]);
 
     // Link do email: abre o formulário da reserva (quando o histórico já chegou).
     useEffect(() => {
@@ -360,7 +361,7 @@ export default function ProfilePage() {
 
     return (
         <div className="bg-slate-100 min-h-screen pb-20">
-            <PageHeader titulo={t("hello", { name: (user as any)?.username || t("customer") })} descricao={t("welcome")} />
+            <PageHeader titulo={t("hello", { name: user?.username || t("customer") })} descricao={t("welcome")} />
 
             <div className="container mx-auto px-4 mt-10 max-w-6xl">
 

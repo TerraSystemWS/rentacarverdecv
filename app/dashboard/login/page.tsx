@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import React, { useRef, useState } from "react";
 import { useAuth } from "../../auth/AuthContext";
 import { useRouter } from "next/navigation";
@@ -17,8 +18,8 @@ export default function DashboardLoginPage() {
 	const turnstileRef = useRef<TurnstileInstance>(null);
 
 	const roles: string[] =
-		(user as any)?.roles ??
-		(user as any)?.authorities?.map((a: any) => a.authority) ??
+		user?.roles ??
+		user?.authorities?.map((a) => a.authority) ??
 		[];
 
 	const isAdmin =
@@ -44,8 +45,8 @@ export default function DashboardLoginPage() {
 		try {
 			await login(email, password, turnstileToken);
 			// ✅ não redireciona aqui — o layout decide
-		} catch (e: any) {
-			setError(e?.message || "Falha no login");
+		} catch (e) {
+			setError(errorMessage(e) || "Falha no login");
 			// Token do Turnstile é de uso único — sem isto, uma tentativa
 			// falhada obrigava a recarregar a página para tentar de novo.
 			turnstileRef.current?.reset();

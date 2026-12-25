@@ -1,5 +1,6 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Archive, Car, UserSquare2, Handshake, Megaphone } from "lucide-react";
 import { useAuth } from "@/app/auth/AuthContext";
@@ -39,7 +40,7 @@ export default function ArchivedPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const sections: { key: keyof ArchivedSummary; label: string; icon: any; hint: string; manageHref: string }[] = [
+    const sections: { key: keyof ArchivedSummary; label: string; icon: LucideIcon; hint: string; manageHref: string }[] = [
         { key: "vehicles", label: "Veículos", icon: Car, hint: "matrícula", manageHref: "/dashboard/vehicles" },
         { key: "drivers", label: "Motoristas", icon: UserSquare2, hint: "", manageHref: "/dashboard/drivers" },
         { key: "partners", label: "Parceiros", icon: Handshake, hint: "", manageHref: "/dashboard/partners" },

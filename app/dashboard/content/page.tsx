@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Save, Loader2, Layout, Info, Phone, Home, ScrollText, Undo2, ShieldCheck, ImagePlus, X, ArrowLeft, ArrowRight } from "lucide-react";
+import { Save, Loader2, Info, Phone, Home, ScrollText, Undo2, ShieldCheck, ImagePlus, X, ArrowLeft, ArrowRight } from "lucide-react";
 import Swal from "sweetalert2";
 import { useAuth } from "@/app/auth/AuthContext";
 import { endpoints, API_BASE_URL } from "@/lib/api/endpoints";
@@ -13,7 +13,7 @@ import { getPath, setPath } from "@/lib/i18n/contentFields";
 
 export default function ContentPage() {
     const { authFetch } = useAuth();
-    const [content, setContent] = useState<any>(null);
+    const [content, setContent] = useState<Record<string, unknown> | null>(null);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [activeTab, setActiveTab] = useState("about");
@@ -33,7 +33,8 @@ export default function ContentPage() {
     };
 
     useEffect(() => {
-        fetchContent();
+        fetchContent(); // só ao abrir a página
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Língua em edição: PT é o texto original; EN/FR gravam-se em
@@ -48,7 +49,7 @@ export default function ContentPage() {
         const v = getPath(content, fullPath(path));
         return typeof v === "string" || typeof v === "number" ? v : "";
     };
-    const setVal = (path: string, value: string) => setContent((prev: any) => setPath(prev, fullPath(path), value));
+    const setVal = (path: string, value: string) => setContent((prev) => prev && setPath(prev, fullPath(path), value));
     // Texto PT de referência para quem traduz.
     const ptHint = (path: string) => (lang === "pt" ? undefined : String(getPath(content, path) ?? ""));
 
@@ -65,7 +66,7 @@ export default function ContentPage() {
     };
     // Imagens do "Sobre nós" (iguais em todas as línguas).
     const aboutImages: string[] = Array.isArray(getPath(content, "about.images")) ? (getPath(content, "about.images") as string[]) : [];
-    const setAboutImages = (images: string[]) => setContent((prev: any) => setPath(prev, "about.images", images));
+    const setAboutImages = (images: string[]) => setContent((prev) => prev && setPath(prev, "about.images", images));
     const [pickerOpen, setPickerOpen] = useState(false);
     const imgSrc = (url: string) => (url.startsWith("/uploads") ? `${API_BASE_URL}${url}` : url);
 
@@ -92,6 +93,16 @@ export default function ContentPage() {
         return (
             <div className="flex h-[60vh] items-center justify-center">
                 <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+            </div>
+        );
+    }
+
+    // Sem os textos carregados não se mostra o formulário: gravar apagaria tudo.
+    if (!content) {
+        return (
+            <div className="flex h-[60vh] flex-col items-center justify-center gap-4 text-sm font-semibold text-red-600">
+                Não foi possível carregar os textos do site.
+                <button type="button" onClick={() => window.location.reload()} className="btn-outline">Tentar novamente</button>
             </div>
         );
     }

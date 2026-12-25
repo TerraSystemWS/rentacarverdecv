@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useState, useMemo } from "react";
 import { Users, Plus, Shield, User as UserIcon, Ban, CheckCircle2, UserX, MailCheck, UserPlus, KeyRound, ArrowUpDown, ShieldAlert } from "lucide-react";
 import Swal from "sweetalert2";
@@ -7,7 +8,7 @@ import TopNav from "@/app/ui/dash/topNav";
 import PageShell from "@/app/ui/dash/PageShell";
 import DataTable from "@/app/ui/dash/DataTable";
 import UserDialog from "./_components/user-dialog";
-import UserForm from "./_components/user-form";
+import UserForm, { type UserFormData } from "./_components/user-form";
 import CreateClientDialog from "./_components/create-client-dialog";
 import StaffRequests, { useStaffRequests } from "./_components/staff-requests";
 import { useAuth } from "@/app/auth/AuthContext";
@@ -33,7 +34,7 @@ const rankBadge = (rank = 0) =>
 export default function UsersPage() {
 	const { user } = useAuth();
 	// Quem está a usar o painel: as permissões decidem que botões aparecem (a API confirma sempre).
-	const myId = String((user as any)?.id ?? "");
+	const myId = String(user?.id ?? "");
 	const { requests, reload: reloadRequests } = useStaffRequests(can(user, "staff.requests"));
 	// Papéis que esta conta pode dar (criar membro, mudar nível, rebaixar).
 	const [assignable, setAssignable] = useState<RoleRow[]>([]);
@@ -64,8 +65,8 @@ export default function UsersPage() {
 					created_at: fmtDateTime(u.created_at),
 				}))
 			);
-		} catch (e: any) {
-			setErr(e?.message || "Erro ao carregar utilizadores.");
+		} catch (e) {
+			setErr(errorMessage(e) || "Erro ao carregar utilizadores.");
 		} finally {
 			setLoading(false);
 		}
@@ -103,8 +104,8 @@ export default function UsersPage() {
 				method: "PATCH",
 				body: JSON.stringify({ active: !u.is_active }),
 			}));
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Não foi possível alterar a conta.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Não foi possível alterar a conta.", confirmButtonColor: "#3085d6" });
 		}
 	}
 
@@ -134,8 +135,8 @@ export default function UsersPage() {
 		if (!result.isConfirmed) return;
 		try {
 			replaceRow(await apiFetch<UserRow>(endpoints.users.anonymize(u.id), { method: "POST" }));
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Não foi possível apagar os dados.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Não foi possível apagar os dados.", confirmButtonColor: "#3085d6" });
 		}
 	}
 
@@ -143,8 +144,8 @@ export default function UsersPage() {
 		try {
 			const res = await apiFetch<{ message: string }>(endpoints.users.resendConfirmation(u.id), { method: "POST" });
 			Swal.fire({ icon: "success", title: "Email reenviado", text: res?.message, confirmButtonColor: "#3baa4e" });
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Não foi possível reenviar o email.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Não foi possível reenviar o email.", confirmButtonColor: "#3085d6" });
 		}
 	}
 
@@ -165,8 +166,8 @@ export default function UsersPage() {
 		try {
 			const res = await apiFetch<{ message: string }>(endpoints.users.passwordReset(u.id), { method: "POST" });
 			Swal.fire({ icon: "success", title: "Link enviado", text: res?.message, confirmButtonColor: "#3baa4e" });
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Não foi possível enviar o link.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Não foi possível enviar o link.", confirmButtonColor: "#3085d6" });
 		}
 	}
 
@@ -189,8 +190,8 @@ export default function UsersPage() {
 		if (!level) return;
 		try {
 			replaceRow(await apiFetch<UserRow>(endpoints.users.setLevel(u.id), { method: "PATCH", body: JSON.stringify({ level }) }));
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Não foi possível mudar o nível.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Não foi possível mudar o nível.", confirmButtonColor: "#3085d6" });
 		}
 	}
 
@@ -228,8 +229,8 @@ export default function UsersPage() {
 			});
 			reloadRequests();
 			Swal.fire({ icon: "success", title: "Pedido feito", text: `${u.full_name} foi avisado e já pode responder.`, confirmButtonColor: "#3baa4e" });
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Não foi possível fazer o pedido.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Não foi possível fazer o pedido.", confirmButtonColor: "#3085d6" });
 		}
 	}
 
@@ -244,7 +245,7 @@ export default function UsersPage() {
 		});
 	};
 
-	const handleCreateAdmin = async (userData: any) => {
+	const handleCreateAdmin = async (userData: UserFormData) => {
 		setIsSubmitting(true);
 		try {
 			const created = await apiFetch<UserRow>(endpoints.users.create, {
@@ -259,7 +260,7 @@ export default function UsersPage() {
 
 			setRows(prev => [formatted, ...prev]);
 			setIsDialogOpen(false);
-		} catch (e: any) {
+		} catch (e) {
 			throw e; // Let UserForm handle it
 		} finally {
 			setIsSubmitting(false);
@@ -426,7 +427,7 @@ export default function UsersPage() {
 								},
 							},
 						]}
-						rows={filteredRows as any}
+						rows={filteredRows}
 					/>
 				</div>
 			</PageShell>

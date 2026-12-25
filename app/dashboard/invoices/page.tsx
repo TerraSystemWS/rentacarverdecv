@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useMemo, useState } from "react";
 import { Receipt } from "lucide-react";
 import Swal from "sweetalert2";
@@ -30,8 +31,8 @@ export default function InvoicesPage() {
 		setLoading(true);
 		try {
 			setInvoices(await apiFetch<Invoice[]>(endpoints.invoices.list + (month ? `?month=${month}` : "")));
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao carregar faturas.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao carregar faturas.", confirmButtonColor: "#3085d6" });
 		} finally {
 			setLoading(false);
 		}
@@ -59,8 +60,8 @@ export default function InvoicesPage() {
 			if (!res.ok) throw new Error("Não foi possível abrir a fatura.");
 			const blob = await res.blob();
 			window.open(URL.createObjectURL(blob), "_blank");
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao abrir a fatura.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao abrir a fatura.", confirmButtonColor: "#3085d6" });
 		}
 	}
 
@@ -154,7 +155,7 @@ export default function InvoicesPage() {
 								),
 							},
 						]}
-						rows={filtered as any}
+						rows={filtered}
 					/>
 					{filtered.length === 0 && (
 						<p className="text-center text-sm text-zinc-400 py-6">Sem faturas.</p>

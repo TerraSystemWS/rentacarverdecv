@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { isValidElement, useEffect, useMemo, useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -38,7 +39,7 @@ export default function DocsPage() {
 				setSlug(chapterFromUrl());
 				setChapters(list);
 			})
-			.catch((e: any) => !ignore && setErr(e?.message || "Não foi possível carregar a documentação."));
+			.catch((e: unknown) => !ignore && setErr(errorMessage(e) || "Não foi possível carregar a documentação."));
 		const onBack = () => setSlug(chapterFromUrl());
 		window.addEventListener("popstate", onBack);
 		return () => {

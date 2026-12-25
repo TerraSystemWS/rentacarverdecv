@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useRef, useState } from "react";
 import Swal from "sweetalert2";
 import TopNav from "@/app/ui/dash/topNav";
@@ -25,8 +26,8 @@ export default function CompanySettingsPage() {
 		setLoading(true);
 		try {
 			setProfile(await apiFetch<CompanyProfile>(endpoints.companyProfile.get));
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao carregar dados da empresa.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao carregar dados da empresa.", confirmButtonColor: "#3085d6" });
 		} finally {
 			setLoading(false);
 		}
@@ -52,8 +53,8 @@ export default function CompanySettingsPage() {
 			});
 			setProfile(updated);
 			Swal.fire("Sucesso", "Dados da empresa atualizados — as próximas faturas já usam estes dados.", "success");
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao guardar.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao guardar.", confirmButtonColor: "#3085d6" });
 		} finally {
 			setSaving(false);
 		}
@@ -73,8 +74,8 @@ export default function CompanySettingsPage() {
 			}
 			setProfile(await res.json());
 			Swal.fire("Sucesso", "Logótipo atualizado.", "success");
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message, confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e), confirmButtonColor: "#3085d6" });
 		} finally {
 			setUploadingLogo(false);
 			if (fileInputRef.current) fileInputRef.current.value = "";
@@ -171,7 +172,7 @@ export default function CompanySettingsPage() {
 						<h2 className="text-lg font-black mb-4">Logótipo</h2>
 						<div className="h-32 mb-4 rounded-lg border border-dashed border-zinc-200 flex items-center justify-center bg-zinc-50">
 							{logoSrc ? (
-								// eslint-disable-next-line @next/next/no-img-element
+								 
 								<img src={logoSrc} alt="Logótipo" className="max-h-28 max-w-full object-contain" />
 							) : (
 								<span className="text-xs text-zinc-400">Sem logótipo</span>

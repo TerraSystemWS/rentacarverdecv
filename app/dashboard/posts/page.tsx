@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useState } from "react";
 import { FileText, Plus, Pencil, Trash2, Eye, Calendar } from "lucide-react";
 import Swal from "sweetalert2";
@@ -9,7 +10,7 @@ import DataTable from "@/app/ui/dash/DataTable";
 import PostDialog from "./_components/post-dialog";
 import PostForm from "./_components/post-form";
 import { useAuth } from "@/app/auth/AuthContext";
-import { endpoints, API_BASE_URL } from "@/lib/api/endpoints";
+import { API_BASE_URL } from "@/lib/api/endpoints";
 import { Post } from "@/lib/api/types";
 import Link from "next/link";
 
@@ -32,15 +33,16 @@ export default function PostsPage() {
             if (!res.ok) throw new Error("Erro ao carregar posts.");
             const data = await res.json();
             setPosts(data);
-        } catch (e: any) {
-            setErr(e?.message || "Erro ao carregar posts.");
+        } catch (e) {
+            setErr(errorMessage(e) || "Erro ao carregar posts.");
         } finally {
             setLoading(false);
         }
     }
 
     useEffect(() => {
-        fetchPosts();
+        fetchPosts(); // só ao abrir a página
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const handleOpenCreate = () => {
@@ -72,8 +74,8 @@ export default function PostsPage() {
             });
             if (!res.ok) throw new Error("Erro ao eliminar post.");
             setPosts(prev => prev.filter(p => p.id !== id));
-        } catch (e: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao eliminar post.", confirmButtonColor: "#3085d6" });
+        } catch (e) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao eliminar post.", confirmButtonColor: "#3085d6" });
         }
     };
 
@@ -106,8 +108,8 @@ export default function PostsPage() {
             }
 
             setIsDialogOpen(false);
-        } catch (e: any) {
-            Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao guardar post.", confirmButtonColor: "#3085d6" });
+        } catch (e) {
+            Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao guardar post.", confirmButtonColor: "#3085d6" });
         } finally {
             setIsSubmitting(false);
         }
@@ -152,6 +154,9 @@ export default function PostsPage() {
             />
 
             <PageShell>
+                {err && (
+                    <div className="mb-6 p-4 bg-red-50 border border-red-100 text-red-600 text-sm font-semibold">{err}</div>
+                )}
                 <div className="max-w-7xl mx-auto space-y-10">
                     <DataTable
                         columns={[

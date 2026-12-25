@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         const posts = await postsReq.json();
 
         // Map vehicles to sitemap entries
-        const vehicleUrls = Array.isArray(vehicles) ? vehicles.map((car: any) => ({
+        const vehicleUrls = Array.isArray(vehicles) ? vehicles.map((car: { id: number; slug?: string }) => ({
             url: `${baseUrl}/cars/${car.slug ?? car.id}`,
             lastModified: new Date(),
             changeFrequency: 'weekly' as const,
@@ -28,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         })) : [];
 
         // Map posts to sitemap entries
-        const postUrls = Array.isArray(posts) ? posts.map((post: any) => ({
+        const postUrls = Array.isArray(posts) ? posts.map((post: { slug: string }) => ({
             url: `${baseUrl}/posts/${post.slug}`,
             lastModified: new Date(),
             changeFrequency: 'monthly' as const,

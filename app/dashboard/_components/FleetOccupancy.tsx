@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useMemo, useState } from "react";
 import { Car, Gauge, Loader2, PauseCircle } from "lucide-react";
 
@@ -66,8 +67,8 @@ export default function FleetOccupancy({ month }: { month?: string } = {}) {
 				if (!res.ok) throw new Error(`Erro ao carregar a ocupação da frota (HTTP ${res.status}).`);
 				const json = (await res.json()) as FleetOccupancyData;
 				if (!cancelled) setData(json);
-			} catch (e: any) {
-				if (!cancelled) setErr(e?.message || "Erro ao carregar a ocupação da frota.");
+			} catch (e) {
+				if (!cancelled) setErr(errorMessage(e) || "Erro ao carregar a ocupação da frota.");
 			} finally {
 				if (!cancelled) setLoading(false);
 			}

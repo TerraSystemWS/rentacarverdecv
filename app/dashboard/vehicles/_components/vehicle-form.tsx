@@ -70,7 +70,7 @@ export default function VehicleForm({
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value, type } = e.target;
 
-        let val: any = value;
+        let val: string | number = value;
         if (type === "number") {
             val = parseFloat(value) || 0;
         } else if (name === "licensePlate") {

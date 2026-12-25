@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessage } from "@/lib/utils/errors";
 import { useEffect, useState } from "react";
 import { Mail, Trash2 } from "lucide-react";
 import Swal from "sweetalert2";
@@ -19,8 +20,8 @@ export default function SubscribersPage() {
 		setLoading(true);
 		try {
 			setSubscribers(await apiFetch<Subscriber[]>(endpoints.subscribers.list));
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao carregar subscritores.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao carregar subscritores.", confirmButtonColor: "#3085d6" });
 		} finally {
 			setLoading(false);
 		}
@@ -44,8 +45,8 @@ export default function SubscribersPage() {
 		try {
 			await apiFetch(endpoints.subscribers.delete(id), { method: "DELETE" });
 			setSubscribers((prev) => prev.filter((s) => s.id !== id));
-		} catch (e: any) {
-			Swal.fire({ icon: "error", title: "Erro", text: e?.message || "Erro ao remover.", confirmButtonColor: "#3085d6" });
+		} catch (e) {
+			Swal.fire({ icon: "error", title: "Erro", text: errorMessage(e) || "Erro ao remover.", confirmButtonColor: "#3085d6" });
 		}
 	};
 
@@ -88,7 +89,7 @@ export default function SubscribersPage() {
 								),
 							},
 						]}
-						rows={subscribers as any}
+						rows={subscribers}
 					/>
 				</div>
 			</PageShell>
