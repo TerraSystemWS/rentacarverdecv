@@ -68,6 +68,8 @@ export const endpoints = {
 		delete: (id: number) => `/dashboard/vehicles/${id}`,
 		bookedDates: (id: number) => `/public/vehicles/${id}/booked-dates`,
 	},
+	// Documentação interna (só com sessão da equipa).
+	docs: "/dashboard/docs",
 	bookings: {
 		// "Verificar pagamento na SISP" (API Consultar Estado Transação).
 		paymentStatus: (id: number) => `/dashboard/bookings/${id}/payment-status`,

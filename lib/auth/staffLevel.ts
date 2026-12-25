@@ -23,6 +23,7 @@ export const rankOf = (me: Me | any): number => me?.rank ?? 0;
  * página nova no painel, acrescentá-la a esta lista.
  */
 const PAGE_PERMISSIONS: [string, string[]][] = [
+	["/dashboard/docs", ["dashboard.access"]],
 	["/dashboard/bookings", ["bookings.view"]],
 	["/dashboard/calendar", ["bookings.view"]],
 	["/dashboard/external-rentals", ["bookings.view"]],

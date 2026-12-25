@@ -38,6 +38,7 @@ import {
 	CalendarX2,
 	BarChart3,
 	Undo2,
+	BookOpen,
 } from "lucide-react";
 import { useSidebar } from "@/app/context/SidebarContext";
 
@@ -46,6 +47,9 @@ type Group = { label: string; icon: any; items: Item[] };
 
 // Item de topo — sempre visível, nunca dentro de um grupo.
 const rootItem: Item = { label: "Painel", href: "/dashboard", icon: LayoutDashboard };
+
+// Documentação interna: qualquer pessoa da equipa.
+const docsItem: Item = { label: "Documentação", href: "/dashboard/docs", icon: BookOpen };
 
 // Grupos temáticos — clicar num grupo abre uma vista só com os seus itens
 // (tasks.md: "qd um grupo recebe um clique ele abre um subgroup onde o side
@@ -159,7 +163,7 @@ export default function SideNav() {
 	}
 
 	function renderLink(item: Item, onNavigate: () => void) {
-		const active = pathname === item.href || pathname.startsWith(item.href + "/");
+		const active = pathname === item.href || (item !== rootItem && pathname.startsWith(item.href + "/"));
 		const Icon = item.icon;
 		return (
 			<Link
@@ -273,6 +277,7 @@ export default function SideNav() {
 									</button>
 								);
 							})}
+							{canOpen(user, docsItem.href) && renderLink(docsItem, close)}
 						</>
 					)}
 				</nav>
