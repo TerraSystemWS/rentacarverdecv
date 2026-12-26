@@ -16,8 +16,8 @@ async function get<T>(path: string): Promise<T | null> {
 
 /**
  * Ficha da empresa para o Google (AutoRental), com o que está no painel
- * (Conteúdo → Contacto e Definições). O horário não existe em lado nenhum do
- * sistema, por isso não vai.
+ * (Conteúdo → Contacto e Definições). O horário não existe no painel: está
+ * aqui (segunda a sábado, 8h-19h; domingo fechado).
  */
 export async function businessJsonLd(vehicles: Vehicle[] | null): Promise<Record<string, unknown>> {
 	const [company, content] = await Promise.all([
@@ -33,6 +33,7 @@ export async function businessJsonLd(vehicles: Vehicle[] | null): Promise<Record
 		"@id": BUSINESS_ID,
 		name: "Rent a Car Verde",
 		legalName: company?.legalName || undefined,
+		taxID: company?.nif || undefined,
 		url: SITE_URL,
 		image: `${SITE_URL}/og-image.png`,
 		telephone: contact?.phone || undefined,
@@ -46,6 +47,12 @@ export async function businessJsonLd(vehicles: Vehicle[] | null): Promise<Record
 			addressCountry: "CV",
 		},
 		areaServed: { "@type": "Country", name: "Cabo Verde" },
+		openingHoursSpecification: {
+			"@type": "OpeningHoursSpecification",
+			dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+			opens: "08:00",
+			closes: "19:00",
+		},
 		priceRange: prices.length ? `${Math.min(...prices)}-${Math.max(...prices)} CVE` : undefined,
 		sameAs: sameAs.length ? sameAs : undefined,
 	};
