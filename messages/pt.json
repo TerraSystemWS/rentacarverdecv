@@ -29,6 +29,11 @@
 		"signOut": "Sair",
 		"close": "Fechar"
 	},
+	"openingHours": {
+		"label": "Horário",
+		"open": "Segunda a sábado: 8h-19h",
+		"closed": "Domingo: fechado"
+	},
 	"footer": {
 		"aboutTitle": "Sobre Nós",
 		"aboutText": "Oferecemos a liberdade de explorar as ilhas de Cabo Verde ao seu ritmo, com uma frota de carros moderna e fiável para tornar a sua viagem inesquecível.",

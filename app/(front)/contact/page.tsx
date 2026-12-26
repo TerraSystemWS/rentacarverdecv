@@ -14,6 +14,7 @@ import { hasSocials } from "@/lib/utils/socialLinks";
 const Contact = () => {
 	const { content } = useContent();
 	const t = useTranslations("contact");
+	const th = useTranslations("openingHours");
 	const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
 	const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -106,6 +107,17 @@ const Contact = () => {
 										<i className="fa fa-envelope"></i> {t("emailLabel")}
 									</h4>
 									<p>{data.email}</p>
+								</div>
+
+								<div className="contact">
+									<h4>
+										<i className="fa fa-clock-o"></i> {th("label")}
+									</h4>
+									<p>
+										{th("open")}
+										<br />
+										{th("closed")}
+									</p>
 								</div>
 
 								{hasSocials(company) && (

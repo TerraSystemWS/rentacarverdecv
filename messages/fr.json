@@ -29,6 +29,11 @@
 		"signOut": "Se déconnecter",
 		"close": "Fermer"
 	},
+	"openingHours": {
+		"label": "Horaires",
+		"open": "Lundi au samedi : 8h-19h",
+		"closed": "Dimanche : fermé"
+	},
 	"footer": {
 		"aboutTitle": "À propos",
 		"aboutText": "Nous vous offrons la liberté d'explorer les îles du Cap-Vert à votre rythme, avec une flotte moderne et fiable pour rendre votre voyage inoubliable.",

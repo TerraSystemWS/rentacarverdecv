@@ -29,6 +29,11 @@
 		"signOut": "Sign out",
 		"close": "Close"
 	},
+	"openingHours": {
+		"label": "Opening hours",
+		"open": "Monday-Saturday: 8am-7pm",
+		"closed": "Sunday: closed"
+	},
 	"footer": {
 		"aboutTitle": "About Us",
 		"aboutText": "We give you the freedom to explore the islands of Cape Verde at your own pace, with a modern and reliable fleet to make your trip unforgettable.",

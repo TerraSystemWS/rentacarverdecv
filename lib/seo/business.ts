@@ -17,7 +17,8 @@ async function get<T>(path: string): Promise<T | null> {
 /**
  * Ficha da empresa para o Google (AutoRental), com o que está no painel
  * (Conteúdo → Contacto e Definições). O horário não existe no painel: está
- * aqui (segunda a sábado, 8h-19h; domingo fechado).
+ * aqui (segunda a sábado, 8h-19h; domingo fechado) e, escrito para os
+ * visitantes, em messages/*.json → "openingHours". Mudar nos dois sítios.
  */
 export async function businessJsonLd(vehicles: Vehicle[] | null): Promise<Record<string, unknown>> {
 	const [company, content] = await Promise.all([

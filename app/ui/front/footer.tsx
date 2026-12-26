@@ -24,6 +24,7 @@ interface GalleryItem {
 
 const Footer = () => {
 	const t = useTranslations("footer");
+	const th = useTranslations("openingHours");
 	const locale = useLocale();
 	const [gallery, setGallery] = useState<GalleryItem[]>([]);
 	const [newsletterEmail, setNewsletterEmail] = useState("");
@@ -160,6 +161,13 @@ const Footer = () => {
 										<li>
 											<span className="text-[#ececec]">
 												<i className="fa fa-map-marker"></i>{t("address")}
+											</span>
+										</li>
+										<li>
+											<span className="text-[#ececec]">
+												<i className="fa fa-clock-o"></i>{th("open")}
+												<br />
+												{th("closed")}
 											</span>
 										</li>
 									</ul>
