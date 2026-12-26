@@ -1,3 +1,9 @@
+import type { Metadata } from "next";
+import { SITE_URL, localizePath } from "@/i18n/paths";
+import JsonLd from "@/lib/seo/JsonLd";
+import { BUSINESS_ID } from "@/lib/seo/business";
+import { isoDate } from "@/lib/seo/dates";
+import { excerpt, pageMetadata } from "@/lib/seo/metadata";
 import PageHeader from "@/app/ui/front/PageHeader";
 import Comments from "@/app/ui/front/blog/postItem/coments";
 import SingleMainContent from "@/app/ui/front/blog/postItem/SingleMainContent";
@@ -15,6 +21,28 @@ type BlogSinglePageProps = {
 		slug: string;
 	}>;
 };
+
+const postImage = (post: Post) => (post.imageUrl?.startsWith("/uploads") ? `${API_BASE_URL}${post.imageUrl}` : undefined);
+const postDescription = (post: Post, locale: string) => excerpt(tr(post, "summary", locale) || tr(post, "content", locale));
+
+export async function generateMetadata({ params }: BlogSinglePageProps): Promise<Metadata> {
+	const { slug } = await params;
+	const locale = await getLocale();
+	try {
+		const res = await fetch(`${SERVER_API_BASE_URL}${endpoints.posts.get(slug)}`, { cache: "no-store" });
+		if (!res.ok) return {};
+		const post: Post = await res.json();
+		const publishedTime = isoDate(post.createdAt) ?? undefined;
+		return pageMetadata({
+			title: tr(post, "title", locale).trim(),
+			description: postDescription(post, locale),
+			image: postImage(post),
+			article: { publishedTime, modifiedTime: isoDate(post.updatedAt) ?? publishedTime },
+		});
+	} catch {
+		return {};
+	}
+}
 
 const BlogSinglePage = async ({ params }: BlogSinglePageProps) => {
 	const { slug } = await params;
@@ -56,6 +84,20 @@ const BlogSinglePage = async ({ params }: BlogSinglePageProps) => {
 
 	return (
 		<main>
+			<JsonLd
+				data={{
+					"@context": "https://schema.org",
+					"@type": "BlogPosting",
+					headline: tr(post, "title", locale).trim(),
+					description: postDescription(post, locale),
+					image: postImage(post),
+					datePublished: isoDate(post.createdAt) ?? undefined,
+					dateModified: isoDate(post.updatedAt) ?? isoDate(post.createdAt) ?? undefined,
+					mainEntityOfPage: `${SITE_URL}${localizePath(`/posts/${post.slug}`, locale)}`,
+					author: { "@type": "Organization", name: post.author || "Rent a Car Verde", url: SITE_URL },
+					publisher: { "@type": "Organization", "@id": BUSINESS_ID, name: "Rent a Car Verde" },
+				}}
+			/>
 			<PageHeader
 				titulo={tr(post, "title", locale)}
 				descricao={tr(post, "summary", locale) || t("readMore")}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import PageHeader from "@/app/ui/front/PageHeader";
 import RichText from "@/app/ui/front/RichText";
 import LegalUnavailable from "@/app/ui/front/LegalUnavailable";
@@ -7,7 +8,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations("legal");
-	return { title: t("conditionsTitle"), description: t("conditionsMeta") };
+	return pageMetadata({ title: t("conditionsTitle"), description: t("conditionsMeta") });
 }
 
 export const revalidate = 60;

@@ -5,7 +5,7 @@ import DriverBlock from "../DriverBlock";
 import CompanyBrandBlock from "../CompanyBrandBlock";
 import BlogArea from "../BlogArea";
 import { useContent } from "@/app/context/ContentContext";
-import type { Advertisement, PublicReviews } from "@/lib/api/types";
+import type { Advertisement, PublicReviews, Vehicle } from "@/lib/api/types";
 import HomeHero from "./HomeHero";
 import Places from "./Places";
 import WhyUs from "./WhyUs";
@@ -18,13 +18,13 @@ import Testimonials from "./Testimonials";
 // sem publicidades, fica a foto de Santiago. Depois: números da empresa,
 // viaturas, destinos da ilha, porquê nós e as avaliações dos clientes. Os números vêm de /public/stats +
 // Conteúdo → home.funFacts; o bloco da app (AppBlock) fica fora por agora.
-export default function HomePage({ bannerAds, reviews }: { bannerAds: Advertisement[]; reviews: PublicReviews | null }) {
+export default function HomePage({ bannerAds, reviews, vehicles }: { bannerAds: Advertisement[]; reviews: PublicReviews | null; vehicles: Vehicle[] | null }) {
 	const { content } = useContent();
 	return (
 		<>
 			<HomeHero ads={bannerAds} />
 			<FactsStrip content={content?.home.funFacts} />
-			<PopularVehicleBlock />
+			<PopularVehicleBlock initial={vehicles} />
 			<Places />
 			<WhyUs />
 			<Testimonials data={reviews} />

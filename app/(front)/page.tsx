@@ -1,5 +1,8 @@
 import { SERVER_API_BASE_URL, endpoints } from "@/lib/api/endpoints";
 import type { Advertisement, PublicReviews } from "@/lib/api/types";
+import JsonLd from "@/lib/seo/JsonLd";
+import { businessJsonLd } from "@/lib/seo/business";
+import { fetchVehicles } from "@/lib/seo/vehicles";
 import HomePage from "../ui/front/v2/HomePage";
 
 // Banners das publicidades lidos no servidor: o topo da página já vem com o
@@ -32,6 +35,11 @@ async function reviews(): Promise<PublicReviews | null> {
 }
 
 export default async function Home() {
-	const [ads, reviewData] = await Promise.all([bannerAds(), reviews()]);
-	return <HomePage bannerAds={ads} reviews={reviewData} />;
+	const [ads, reviewData, vehicles] = await Promise.all([bannerAds(), reviews(), fetchVehicles()]);
+	return (
+		<>
+			<JsonLd data={await businessJsonLd(vehicles)} />
+			<HomePage bannerAds={ads} reviews={reviewData} vehicles={vehicles?.slice(0, 8) ?? null} />
+		</>
+	);
 }

@@ -1,8 +1,11 @@
+import { staticPageMetadata } from "@/lib/seo/metadata";
 import PageHeader from "@/app/ui/front/PageHeader";
 import { Driver } from "@/lib/api/types";
 import { endpoints, API_BASE_URL, SERVER_API_BASE_URL } from "@/lib/api/endpoints";
 import { getLocale, getTranslations } from "next-intl/server";
 import { tr } from "@/lib/i18n/translate";
+
+export const generateMetadata = () => staticPageMetadata("drivers");
 
 async function getDrivers(): Promise<Driver[]> {
 	try {

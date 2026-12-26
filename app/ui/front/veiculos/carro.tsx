@@ -33,7 +33,7 @@ const Carro: React.FC<CarroProps> = ({ car }) => {
 			<div className="vehicle-thumbnail relative">
 				<DiscountRibbon percent={car.discountPercent} />
 				<a href={href}>
-					<img src={firstImage} alt={`${car.make} ${car.model}`} className="w-full !h-48 !object-cover" />
+					<img loading="lazy" src={firstImage} alt={`${car.make} ${car.model}`} className="w-full !h-48 !object-cover" />
 				</a>
 			</div>
 			<div className="vehicle-bottom-content p-4 flex-grow flex flex-col">

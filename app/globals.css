@@ -701,3 +701,10 @@ a.hb-caption:hover { opacity: 1; background: rgba(34, 107, 60, 0.75); color: #ff
    (82px no desktop, botão hambúrguer no telemóvel) ficava colado ao topo, com
    o espaço vazio todo por baixo. Centra o logo e o menu na mesma linha. */
 .header-nav-area > .container > .row { display: flex; align-items: center; }
+
+/* Viaturas da página inicial: já vêm no HTML; até o Swiper arrancar, os cartões
+   têm a largura final (os mesmos breakpoints de PopularVehicleBlock.tsx). */
+.popular-vehicle-block .swiper:not(.swiper-initialized) .swiper-slide { margin-right: 24px; }
+@media (min-width: 768px) { .popular-vehicle-block .swiper:not(.swiper-initialized) .swiper-slide { width: calc((100% - 24px) / 2); } }
+@media (min-width: 1024px) { .popular-vehicle-block .swiper:not(.swiper-initialized) .swiper-slide { width: calc((100% - 48px) / 3); } }
+@media (min-width: 1280px) { .popular-vehicle-block .swiper:not(.swiper-initialized) .swiper-slide { width: calc((100% - 72px) / 4); } }

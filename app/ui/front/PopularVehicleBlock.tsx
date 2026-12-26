@@ -19,13 +19,13 @@ import { endpoints } from "@/lib/api/endpoints";
 
 import { API_BASE_URL } from "@/lib/api/endpoints";
 
-export default function PopularVehicleBlock() {
+export default function PopularVehicleBlock({ initial = null }: { initial?: Vehicle[] | null }) {
 	const t = useTranslations("popularVehicles");
 	const tv = useTranslations("vehicle");
 	const term = useVehicleTerms();
 	const price = useFormatPrice();
-	const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-	const [loading, setLoading] = useState(true);
+	const [vehicles, setVehicles] = useState<Vehicle[]>(initial ?? []);
+	const [loading, setLoading] = useState(initial === null);
 
 	const getImageSrc = (url: string) => {
 		if (!url) return "";
@@ -35,7 +35,9 @@ export default function PopularVehicleBlock() {
 		return url;
 	};
 
+	// Já vem do servidor; só se pede aqui se lá a API não respondeu.
 	useEffect(() => {
+		if (initial !== null) return;
 		const fetchVehicles = async () => {
 			try {
 				const res = await authFetch(endpoints.vehicles.list(8), { auth: false });
@@ -50,7 +52,7 @@ export default function PopularVehicleBlock() {
 			}
 		};
 		fetchVehicles();
-	}, []);
+	}, [initial]);
 
 	return (
 		<section className="popular-vehicle-block py-24 bg-green-50">

@@ -580,6 +580,32 @@
 		"receipt": "Receipt",
 		"creditNote": "Credit note (refund)"
 	},
+	"seo": {
+		"cars": {
+			"title": "Cars for hire in Praia, Santiago",
+			"description": "Browse the Rent a Car Verde fleet in Praia: electric cars, compacts, SUVs and vans, with daily prices. Choose your dates and book online."
+		},
+		"about": {
+			"title": "About us: car hire in Praia",
+			"description": "Meet Rent a Car Verde, a car hire company based in Praia, Santiago Island, and a pioneer of electric rental cars in Cape Verde."
+		},
+		"contact": {
+			"title": "Contact and location in Praia",
+			"description": "Reach Rent a Car Verde by phone, WhatsApp or email, or visit us in Cidadela, Praia, Santiago Island. See the map and directions."
+		},
+		"posts": {
+			"title": "News and tips",
+			"description": "New cars, services and news from Rent a Car Verde, car hire on Santiago Island, Cape Verde."
+		},
+		"gallery": {
+			"title": "Photo gallery: fleet and destinations",
+			"description": "Photos of the Rent a Car Verde fleet and of places to visit by car on Santiago Island, Cape Verde."
+		},
+		"drivers": {
+			"title": "Car hire with driver in Cape Verde",
+			"description": "Meet the Rent a Car Verde drivers and hire a car with a driver in Praia and across Santiago Island."
+		}
+	},
 	"meta": {
 		"defaultTitle": "Rent a Car Verde | Car hire in Cape Verde",
 		"description": "The best experience renting passenger and commercial vehicles in Cape Verde.",

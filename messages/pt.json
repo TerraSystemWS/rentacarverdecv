@@ -580,6 +580,32 @@
 		"receipt": "Recibo",
 		"creditNote": "Nota de crédito (reembolso)"
 	},
+	"seo": {
+		"cars": {
+			"title": "Carros para alugar na Praia, Santiago",
+			"description": "Veja a frota da Rent a Car Verde na cidade da Praia: carros elétricos, compactos, SUV e carrinhas, com preço por dia. Escolha as datas e reserve online."
+		},
+		"about": {
+			"title": "Sobre nós: rent-a-car na cidade da Praia",
+			"description": "Conheça a Rent a Car Verde, empresa de aluguer de automóveis com sede na Praia, Ilha de Santiago, e pioneira nas viaturas elétricas em Cabo Verde."
+		},
+		"contact": {
+			"title": "Contacto e localização na Praia",
+			"description": "Fale com a Rent a Car Verde por telefone, WhatsApp ou email, ou visite-nos na Cidadela, cidade da Praia, Ilha de Santiago. Veja o mapa e as direções."
+		},
+		"posts": {
+			"title": "Novidades e dicas",
+			"description": "Novas viaturas, serviços e notícias da Rent a Car Verde, aluguer de carros na Ilha de Santiago, Cabo Verde."
+		},
+		"gallery": {
+			"title": "Galeria de fotos: frota e destinos",
+			"description": "Fotografias das viaturas da Rent a Car Verde e de lugares a visitar de carro na Ilha de Santiago, Cabo Verde."
+		},
+		"drivers": {
+			"title": "Aluguer de carro com motorista em Cabo Verde",
+			"description": "Conheça os motoristas da Rent a Car Verde e alugue uma viatura com condutor na cidade da Praia e na Ilha de Santiago."
+		}
+	},
 	"meta": {
 		"defaultTitle": "Rent a Car Verde | Aluguer de carros em Cabo Verde",
 		"description": "A melhor experiência de aluguer de viaturas comerciais e de passageiros em Cabo Verde.",

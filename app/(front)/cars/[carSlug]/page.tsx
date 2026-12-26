@@ -1,50 +1,63 @@
-import { localizePath } from "@/i18n/paths";
+import { SITE_URL, localizePath } from "@/i18n/paths";
+import { vehicleTermMessage } from "@/lib/i18n/vehicleTerms";
+import JsonLd from "@/lib/seo/JsonLd";
+import { BUSINESS_ID } from "@/lib/seo/business";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { canonicalVehicle, fetchVehicles } from "@/lib/seo/vehicles";
 import PageHeader from "@/app/ui/front/PageHeader";
 import VehicleSingle from "@/app/ui/front/veiculos/single/singlecar";
 import { Vehicle } from "@/lib/api/types";
 import { API_BASE_URL, SERVER_API_BASE_URL } from "@/lib/api/endpoints";
 import { Metadata } from "next";
-import { permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+
+// "missing" = a API disse que não existe (404); null = a API falhou.
+async function getVehicle(slug: string): Promise<Vehicle | "missing" | null> {
+	try {
+		const res = await fetch(`${SERVER_API_BASE_URL}/public/vehicles/${encodeURIComponent(slug)}`, { cache: "no-store" });
+		if (res.status === 404) return "missing";
+		return res.ok ? await res.json() : null;
+	} catch (error) {
+		console.error("Error fetching vehicle details:", error);
+		return null;
+	}
+}
+
+const vehicleName = (v: Vehicle) => [v.make, v.model, v.year].filter(Boolean).join(" ");
+const vehicleImage = (v: Vehicle) => {
+	const url = v.images?.[0]?.url;
+	return url?.startsWith("/uploads") ? `${API_BASE_URL}${url}` : url;
+};
 
 export async function generateMetadata({ params }: { params: Promise<{ carSlug: string }> }): Promise<Metadata> {
 	const { carSlug } = await params;
-	const t = await getTranslations("carPage");
+	const [t, terms, vehicle] = await Promise.all([getTranslations("carPage"), getTranslations("vehicleTerms"), getVehicle(carSlug)]);
+	if (vehicle === "missing") notFound();
+	if (!vehicle) return { title: t("vehicle") };
 
-	try {
-		const res = await fetch(`${SERVER_API_BASE_URL}/public/vehicles/${carSlug}`, { cache: 'no-store' });
-		if (!res.ok) return { title: t("notFound") };
-
-		const vehicle: Vehicle = await res.json();
-		const vars = { name: `${vehicle.make} ${vehicle.model}`, price: String(vehicle.pricePerDay ?? "") };
-
-		return {
-			title: t("metaTitle", vars),
-			description: t("metaDescription", vars),
-			openGraph: {
-				title: `${t("metaTitle", vars)} | Rent a Car Verde`,
-				description: t("metaDescription", vars),
-				images: vehicle.images?.[0] ? [{ url: `${API_BASE_URL}${vehicle.images[0].url}` }] : []
-			}
-		};
-	} catch {
-		return { title: t("vehicle") };
-	}
+	// Ano, combustível e caixa no título: há várias viaturas do mesmo modelo.
+	const specs = [vehicle.fuelType, vehicle.gearbox]
+		.map(vehicleTermMessage)
+		.filter((key): key is string => !!key && terms.has(key))
+		.map((key) => terms(key).toLowerCase());
+	const name = vehicleName(vehicle) + (specs.length ? ` (${specs.join(", ")})` : "");
+	const vars = { name, price: String(vehicle.pricePerDay ?? "") };
+	const canonical = canonicalVehicle(vehicle, (await fetchVehicles(100, 3600)) ?? []);
+	return pageMetadata({
+		title: t("metaTitle", vars),
+		description: t("metaDescription", vars),
+		image: vehicleImage(vehicle),
+		canonicalPath: `/cars/${canonical.slug ?? canonical.id}`,
+	});
 }
 
 export default async function CarSlug({ params }: { params: Promise<{ carSlug: string }> }) {
 	const { carSlug } = await params;
 	const t = await getTranslations("carPage");
-	let vehicle: Vehicle | null = null;
-
-	try {
-		const res = await fetch(`${SERVER_API_BASE_URL}/public/vehicles/${carSlug}`, { cache: 'no-store' });
-		if (res.ok) {
-			vehicle = await res.json();
-		}
-	} catch (error) {
-		console.error("Error fetching vehicle details:", error);
-	}
+	const found = await getVehicle(carSlug);
+	if (found === "missing") notFound();
+	const vehicle = found;
 
 	// O backend ainda aceita o id numérico antigo (/cars/32) por compatibilidade
 	// com links já partilhados/indexados — mas a URL canónica passa a ser
@@ -59,22 +72,22 @@ export default async function CarSlug({ params }: { params: Promise<{ carSlug: s
 			<PageHeader titulo={vehicle ? `${vehicle.make} ${vehicle.model}` : t("notFound")} descricao={t("headerDesc")} />
 
 			{vehicle && (
-				<script
-					type="application/ld+json"
-					dangerouslySetInnerHTML={{
-						__html: JSON.stringify({
-							"@context": "https://schema.org/",
-							"@type": "Product",
-							"name": `${vehicle.make} ${vehicle.model}`,
-							"image": vehicle.images?.[0]?.url ? `${API_BASE_URL}${vehicle.images[0].url}` : "",
-							"description": t("ldDescription", { name: `${vehicle.make} ${vehicle.model}` }),
-							"offers": {
-								"@type": "Offer",
-								"price": vehicle.pricePerDay,
-								"priceCurrency": "CVE",
-								"availability": "https://schema.org/InStock"
-							}
-						})
+				<JsonLd
+					data={{
+						"@context": "https://schema.org/",
+						"@type": "Product",
+						name: vehicleName(vehicle),
+						brand: { "@type": "Brand", name: vehicle.make },
+						image: vehicleImage(vehicle),
+						description: t("ldDescription", { name: vehicleName(vehicle) }),
+						offers: {
+							"@type": "Offer",
+							url: `${SITE_URL}${localizePath(`/cars/${vehicle.slug ?? vehicle.id}`, await getLocale())}`,
+							price: vehicle.pricePerDay,
+							priceCurrency: "CVE",
+							availability: "https://schema.org/InStock",
+							seller: { "@id": BUSINESS_ID },
+						},
 					}}
 				/>
 			)}

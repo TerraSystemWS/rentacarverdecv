@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "@/app/ui/front/LocaleLink";
+import { pageMetadata } from "@/lib/seo/metadata";
 import PageHeader from "@/app/ui/front/PageHeader";
 import { getTranslations } from "next-intl/server";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations("deleteAccount");
-	return { title: t("metaTitle"), description: t("meta") };
+	return pageMetadata({ title: t("metaTitle"), description: t("meta") });
 }
 
 // Link "eliminação de conta" exigido pela Google Play (Segurança dos dados)

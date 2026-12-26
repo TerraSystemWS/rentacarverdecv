@@ -580,6 +580,32 @@
 		"receipt": "Reçu",
 		"creditNote": "Avoir (remboursement)"
 	},
+	"seo": {
+		"cars": {
+			"title": "Voitures à louer à Praia, Santiago",
+			"description": "Découvrez la flotte de Rent a Car Verde à Praia : voitures électriques, compactes, SUV et utilitaires, avec prix par jour. Choisissez vos dates et réservez en ligne."
+		},
+		"about": {
+			"title": "À propos : location de voitures à Praia",
+			"description": "Découvrez Rent a Car Verde, société de location de voitures basée à Praia, île de Santiago, et pionnière des véhicules électriques au Cap-Vert."
+		},
+		"contact": {
+			"title": "Contact et adresse à Praia",
+			"description": "Contactez Rent a Car Verde par téléphone, WhatsApp ou e-mail, ou venez nous voir à Cidadela, Praia, île de Santiago. Carte et itinéraire."
+		},
+		"posts": {
+			"title": "Actualités et conseils",
+			"description": "Nouveaux véhicules, services et actualités de Rent a Car Verde, location de voitures sur l’île de Santiago, Cap-Vert."
+		},
+		"gallery": {
+			"title": "Galerie photos : flotte et destinations",
+			"description": "Photos des véhicules de Rent a Car Verde et de lieux à visiter en voiture sur l’île de Santiago, Cap-Vert."
+		},
+		"drivers": {
+			"title": "Location de voiture avec chauffeur au Cap-Vert",
+			"description": "Découvrez les chauffeurs de Rent a Car Verde et louez une voiture avec chauffeur à Praia et sur l’île de Santiago."
+		}
+	},
 	"meta": {
 		"defaultTitle": "Rent a Car Verde | Location de voitures au Cap-Vert",
 		"description": "La meilleure expérience de location de véhicules de tourisme et utilitaires au Cap-Vert.",

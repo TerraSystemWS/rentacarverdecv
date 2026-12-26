@@ -1,6 +1,7 @@
 import { API_BASE_URL, SERVER_API_BASE_URL, endpoints } from "@/lib/api/endpoints";
 import { Post } from "@/lib/api/types";
 import { SITE_URL } from "@/i18n/paths";
+import { isoDate } from "@/lib/seo/dates";
 import { textToHtml } from "@/lib/utils/legacyText";
 
 // Feed Atom das novidades (PT), para leitores de RSS e crawlers.
@@ -19,13 +20,6 @@ const esc = (text: string) =>
 		.replace(/</g, "&lt;")
 		.replace(/>/g, "&gt;")
 		.replace(/"/g, "&quot;");
-
-/** A API devolve datas em UTC sem o indicar ("2026-11-26T10:07:26.945654"). */
-function isoDate(value?: string | null): string | null {
-	if (!value) return null;
-	const date = new Date(/(?:Z|[+-]\d\d:?\d\d)$/.test(value) ? value : `${value}Z`);
-	return Number.isNaN(date.getTime()) ? null : date.toISOString();
-}
 
 function entry(post: Post, published: string, updated: string): string {
 	const url = `${SITE_URL}/posts/${encodeURIComponent(post.slug)}`;
